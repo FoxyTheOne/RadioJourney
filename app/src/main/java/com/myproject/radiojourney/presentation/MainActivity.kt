@@ -31,6 +31,7 @@ import com.myproject.radiojourney.presentation.common.navigateSafely
 import com.myproject.radiojourney.presentation.content.homeRadio.HomeRadioFragmentDirections
 import com.myproject.radiojourney.presentation.content.radioStationList.adapter.SwipeRadioStationAdapter
 import com.myproject.radiojourney.presentation.model.RadioStationPresentation
+import com.myproject.radiojourney.utils.ageSignals.AgeSignalsChecker
 import com.myproject.radiojourney.utils.exoplayer.PlaybackStateInfo
 import com.myproject.radiojourney.utils.extension.startStationIndex
 import dagger.hilt.android.AndroidEntryPoint
@@ -92,6 +93,10 @@ class MainActivity : AppCompatActivity() {
         val view: View = binding!!.root
         setContentView(view)
         applySystemBarInsets(view)
+
+        // Возрастной сигнал Google Play - только где его требует закон, и только при запуске,
+        // а не при каждом пересоздании экрана (поворот, смена темы): тогда savedInstanceState не null
+        if (savedInstanceState == null) AgeSignalsChecker.checkOnLaunch(this)
 
         // Навигация. Условная навигация по рекомендации developer.android.com: стартовый экран выбирается до его создания.
         // Раньше первый экран открывался всегда, а уже в его onCreate выполнялся переход на карту (BaseAuthFragmentAbstract)

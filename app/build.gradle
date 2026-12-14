@@ -179,4 +179,7 @@ dependencies {
     // Указываем OkHttp явно: без этой строки осталась бы старая версия 4.x, которую подтягивает Retrofit,
     // а logging-interceptor подтягивал 5.5.0 - с ней приложение и проверено
     implementation 'com.squareup.okhttp3:okhttp:5.5.1'
+
+    // Play Age Signals API (бета): запрос возраста у Google Play там, где этого требуют законы (см. AgeSignalsChecker)
+    implementation 'com.google.android.play:age-signals:0.0.6'
 }
