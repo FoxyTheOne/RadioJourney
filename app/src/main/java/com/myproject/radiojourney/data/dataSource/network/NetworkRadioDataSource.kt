@@ -10,11 +10,14 @@ import com.myproject.radiojourney.data.dataSource.network.entity.CountryRemote
 import com.myproject.radiojourney.data.dataSource.network.entity.RadioStationRemote
 import com.myproject.radiojourney.data.dataSource.network.service.IRadioService
 import com.myproject.radiojourney.data.dataSource.network.service.IRadioServiceWrapper
+import com.myproject.radiojourney.other.Constants.COUNTRIES_PAGE_SIZE
 import com.myproject.radiojourney.other.Constants.DNS_ATTEMPTS
 import com.myproject.radiojourney.other.Constants.DNS_RETRY_DELAY
 import com.myproject.radiojourney.other.Constants.DNS_SERVER_LIST_NAME
+import com.myproject.radiojourney.other.Constants.FALLBACK_PAGE_SIZE
 import com.myproject.radiojourney.other.Constants.FALLBACK_SERVERS
 import com.myproject.radiojourney.other.Constants.MAX_STATIONS_COUNT
+import com.myproject.radiojourney.other.Constants.POPULAR_STATIONS_FALLBACK_COUNT
 import com.myproject.radiojourney.other.Constants.SERVER_RETRY_DELAY
 import com.myproject.radiojourney.other.Constants.SERVER_SEARCH_TIME
 import com.myproject.radiojourney.other.Resource
@@ -42,9 +45,9 @@ import javax.net.ssl.SSLHandshakeException
  * Автор API просит обращаться к серверам не по постоянному адресу, а так (https://api.radio-browser.info/):
  * 1. Взять список серверов DNS-запросом имени all.api.radio-browser.info (updateDNSList). Обратный DNS-запрос
  *    даёт имя сервера: по IP-адресу https-запрос не пройдёт, сертификат выдан на имя.
- *    Если DNS не ответил, берём запасные серверы (FALLBACK_SERVERS).
  * 2. Перемешать список и ходить по нему по очереди, пока сервер не ответит (requestFromAnyServer),
- *    чтобы все приложения не нагружали один и тот же сервер. На сентябрь 2026 сервер в списке всё равно один - de1.
+ *    чтобы все приложения не нагружали один и тот же сервер. На декабрь 2026 сервер в списке всё равно один - de1.
+ *    После серверов из DNS пробуем запасные (FALLBACK_SERVERS), которых там нет: при сбое de1 ответит другой.
  * 3. Представляться заголовком User-Agent (UserAgentInterceptor).
  * 4. На каждый выбор станции пользователем отправлять /json/url/{uuid} - так каталог считает популярность станций
  *    (sendGetRequestToMarkRadioStationAsPopular, вызывается из HomeRadioFragment).
@@ -60,9 +63,76 @@ class NetworkRadioDataSource @Inject constructor(
         private const val TAG = "NetworkRadioDataSource"
     }
 
-    override suspend fun getCountryList(): List<CountryRemote> =
-        requestFromAnyServer(isValidResult = { it.isNotEmpty() }) { getCountryList() }.data
-            ?: listOf()
+    // Список стран целиком, а если ответ обрывается на середине (ServerError.CONNECTION_CUT) - частями по COUNTRIES_PAGE_SIZE.
+    // Без этого запасного пути в сетях, где проходят только первые ~16 КБ соединения, приложение не открылось бы вовсе:
+    // список стран нужен уже первому экрану (см. Constants.COUNTRIES_PAGE_SIZE)
+    override suspend fun getCountryList(): List<CountryRemote> {
+        val response =
+            requestFromAnyServer(isValidResult = { it.isNotEmpty() }) { getCountryList() }
+        response.data?.let { return it }
+        if (ServerError.fromMessage(response.message) != ServerError.CONNECTION_CUT) return listOf()
+
+        Log.d(TAG, "Список стран обрывается - скачиваем частями по $COUNTRIES_PAGE_SIZE")
+        // Неполный список стран не годится: на карте пропали бы страны. Поэтому либо все части, либо ничего
+        val pages =
+            requestInPages(pageSize = COUNTRIES_PAGE_SIZE, maxItems = Int.MAX_VALUE) { offset ->
+                getCountryList(limit = COUNTRIES_PAGE_SIZE, offset = offset)
+            }
+        return if (pages.status == Status.SUCCESS) pages.data.orEmpty() else listOf()
+    }
+
+    // Запасной короткий список для сетей, где полный обрывается: POPULAR_STATIONS_FALLBACK_COUNT самых популярных станций,
+    // частями по FALLBACK_PAGE_SIZE, каждая по новому соединению (почему так - см. Constants.FALLBACK_PAGE_SIZE).
+    // Если оборвалась не первая часть, отдаём то, что успели собрать: несколько станций лучше, чем ни одной
+    override suspend fun getPopularRadioStationList(countryCode: String): Resource<List<RadioStationRemote>> {
+        val pages = requestInPages(
+            pageSize = FALLBACK_PAGE_SIZE,
+            maxItems = POPULAR_STATIONS_FALLBACK_COUNT
+        ) { offset ->
+            getRadioStationList(
+                searchTerm = countryCode.uppercase(),
+                limit = FALLBACK_PAGE_SIZE,
+                offset = offset
+            )
+        }
+        val stations = pages.data.orEmpty()
+            .filter { station -> station.name.isNotBlank() && station.url.isNotBlank() && station.lastcheckok == 1 }
+            // Пока мы скачивали части, у станций могли поменяться счётчики прослушиваний, и одна станция - попасть в две части
+            .distinctBy { it.stationuuid }
+            .sortedBy { station -> station.name.trim().lowercase() }
+        return if (stations.isNotEmpty()) Resource.success(stations) else Resource.error(
+            pages.message ?: ServerError.CONNECTION_CUT.name, null
+        )
+    }
+
+    /**
+     * Скачать список частями: [request] получает offset (сколько элементов пропустить) и возвращает одну часть.
+     * Каждая часть - отдельный запрос по новому соединению (freshConnection) и со своим перебором серверов.
+     * Останавливаемся, когда часть пришла неполной (список кончился) или набрали [maxItems].
+     *
+     * @return Resource.success со всеми частями, если скачались все; Resource.error, если какая-то часть не скачалась, -
+     * в data тогда то, что успели собрать до неё (вызывающий решает, годится ли неполный список)
+     */
+    private suspend fun <T> requestInPages(
+        pageSize: Int,
+        maxItems: Int,
+        request: suspend IRadioService.(offset: Int) -> List<T>
+    ): Resource<List<T>> {
+        val collected = mutableListOf<T>()
+        while (collected.size < maxItems) {
+            val offset = collected.size
+            // Пустая часть - тоже удачный ответ: значит, список кончился ровно на прошлой части
+            val page = requestFromAnyServer(freshConnection = true, isValidResult = { true }) {
+                request(offset)
+            }
+            val items = page.data ?: return Resource.error(
+                page.message ?: ServerError.SERVER_NOT_RESPONDING.name, collected
+            )
+            collected += items
+            if (items.size < pageSize) break
+        }
+        return Resource.success(collected)
+    }
 
     // Список станций страны. Серверы перебираются по кругу, пока не пройдёт SERVER_SEARCH_TIME
     // (полоса загрузки PROGRESS_TIMEOUT рассчитана так, чтобы не пропасть раньше, чем закончится перебор).

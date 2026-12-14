@@ -11,7 +11,6 @@ import com.myproject.radiojourney.domain.model.Country
 import com.myproject.radiojourney.domain.model.RadioStation
 import com.myproject.radiojourney.domain.model.RadioStationList
 import com.myproject.radiojourney.other.Constants.DEFAULT_COUNTRY_CODE
-import com.myproject.radiojourney.other.Constants.POPULAR_STATIONS_FALLBACK_COUNT
 import com.myproject.radiojourney.other.Resource
 import com.myproject.radiojourney.other.ServerError
 import com.myproject.radiojourney.other.Status
@@ -86,14 +85,12 @@ class MainRadioStationRepository @Inject constructor(
         }
 
         // Сохранённого нет, а ответ сервера обрывался на середине - просим только самые популярные станции.
-        // Такой ответ маленький (~11 КБ) и проходит там, где большой обрывается (см. POPULAR_STATIONS_FALLBACK_COUNT).
+        // Его скачивают маленькими частями, а они проходят там, где большой ответ обрывается (см. POPULAR_STATIONS_FALLBACK_COUNT).
         // Его не сохраняем: он неполный и не должен заменить собой полный список, когда тот удастся скачать
         val failure = ServerError.fromMessage(radioStationRemoteListResource.message)
         if (failure == ServerError.CONNECTION_CUT) {
-            val popularStations = networkRadioDataSource.getRadioStationList(
-                listCountryCode,
-                POPULAR_STATIONS_FALLBACK_COUNT
-            ).data
+            val popularStations =
+                networkRadioDataSource.getPopularRadioStationList(listCountryCode).data
             if (!popularStations.isNullOrEmpty()) {
                 return Resource.success(
                     RadioStationList(

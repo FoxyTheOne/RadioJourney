@@ -5,7 +5,7 @@ buildscript {
         agp_version = '9.4.1'
         // С AGP 9 Kotlin встроен в Android Gradle plugin; здесь задаём его версию
         kotlin_version = '2.3.21'
-        hilt_version = '2.60.1'
+        hilt_version = '2.61'
         media3_version = '1.11.1'
     }
     repositories {
@@ -21,7 +21,7 @@ buildscript {
         // in the individual module build.gradle files
 
         // KSP - генерация кода для Hilt и Room (вместо kapt)
-        classpath "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.12"
+        classpath "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15"
         // Hilt
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
         // Navigation pass data

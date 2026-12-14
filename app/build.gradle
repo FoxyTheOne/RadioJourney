@@ -130,8 +130,8 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0'
 
     // Architectural components (ViewModel) & Lifecycle
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1'
 
     // Hilt
     implementation "com.google.dagger:hilt-android:$hilt_version"
@@ -157,7 +157,7 @@ dependencies {
     // Location
     implementation 'com.google.android.gms:play-services-location:21.4.0'
     // Google maps
-    implementation 'com.google.android.gms:play-services-maps:20.0.0'
+    implementation 'com.google.android.gms:play-services-maps:20.1.0'
 
     // Media3 (замена устаревшего com.google.android.exoplayer2):
     // ExoPlayer - плеер, exoplayer-hls - потоки .m3u8,
@@ -172,11 +172,11 @@ dependencies {
     ksp 'androidx.hilt:hilt-compiler:1.4.0'
 
     // DataStore - хранилище пар ключ-значение вместо SharedPreferences (см. AppPreferenceStorage)
-    implementation 'androidx.datastore:datastore-preferences:1.2.1'
+    implementation 'androidx.datastore:datastore-preferences:1.3.0'
 
     // OkHttp - сетевой клиент: его настраивает DataModule (таймауты, User-Agent), через него ходит Retrofit.
     // Раньше здесь был logging-interceptor (вывод запросов в Logcat), но в коде он не использовался.
     // Указываем OkHttp явно: без этой строки осталась бы старая версия 4.x, которую подтягивает Retrofit,
     // а logging-interceptor подтягивал 5.5.0 - с ней приложение и проверено
-    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.1'
 }

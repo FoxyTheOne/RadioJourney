@@ -13,12 +13,15 @@ import com.myproject.radiojourney.other.Resource
 interface INetworkRadioDataSource {
     suspend fun getCountryList(): List<CountryRemote>
 
-    // limit - сколько самых популярных станций страны запросить. Меньше MAX_STATIONS_COUNT - запасной короткий список
-    // (см. POPULAR_STATIONS_FALLBACK_COUNT): его запрашивают сразу после неудачи с полным, поэтому серверы перебираются один раз
+    // limit - сколько самых популярных станций страны запросить
     suspend fun getRadioStationList(
         countryCode: String,
         limit: Int = MAX_STATIONS_COUNT
     ): Resource<List<RadioStationRemote>>
+
+    // Запасной короткий список самых популярных станций, частями (см. POPULAR_STATIONS_FALLBACK_COUNT) - для сетей,
+    // где полный список обрывается. Его запрашивают сразу после неудачи с полным, поэтому серверы перебираются один раз
+    suspend fun getPopularRadioStationList(countryCode: String): Resource<List<RadioStationRemote>>
 
     suspend fun sendGetRequestToMarkRadioStationAsPopular(stationUuid: String): Boolean
 }

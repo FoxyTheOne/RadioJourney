@@ -34,7 +34,11 @@ interface IRadioService {
         @Path("countries") countries: String = COUNTRIES_PATH,
 
         // Считать только работающие станции (как и в списке станций ниже)
-        @Query("hidebroken") hideBroken: Boolean = true
+        @Query("hidebroken") hideBroken: Boolean = true,
+        // Часть списка: limit стран, начиная с номера offset. По умолчанию - весь список (сервер понимает limit 100000 как "все").
+        // По частям список просят там, где ответ целиком обрывается (см. NetworkRadioDataSource.getCountryList)
+        @Query("limit") limit: Int = 100_000,
+        @Query("offset") offset: Int = 0
 
     ): List<CountryRemote>
 
@@ -51,7 +55,10 @@ interface IRadioService {
         // (у US их больше 8000), и "самые популярные" выбирались только из этой случайной 1000
         @Query("order") order: String = "clickcount",
         @Query("reverse") reverse: Boolean = true,
-        @Query("limit") limit: Int = MAX_STATIONS_COUNT
+        @Query("limit") limit: Int = MAX_STATIONS_COUNT,
+        // Пропустить первые offset станций - для запасного списка, который скачивается частями (getPopularRadioStationList)
+        @Query("offset") offset: Int = 0
+
     ): List<RadioStationRemote>
 
     //    Station click counter
