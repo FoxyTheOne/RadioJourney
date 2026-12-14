@@ -37,8 +37,8 @@ android {
         // Android 7.0 и выше: свежие Navigation и WorkManager не поддерживают Android 6, а это 0,3% устройств
         minSdk 24
         targetSdk 37
-        versionCode 8 // внутренний номер для Play, обновлять обязательно
-        versionName "1.0.5"
+        versionCode 9 // внутренний номер для Play, обновлять обязательно
+        versionName "1.0.6"
         // то, что пользователи видят как «Версия». Обычно так: 1.0.1 — исправления, 1.1 — новые функции.
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -78,6 +78,23 @@ android {
     buildFeatures {
         viewBinding = true  // View binding
         buildConfig = true  // Включить генерацию BuildConfig для UserAgentInterceptor
+    }
+
+    androidResources {
+        // Языки приложения: английский (папка values), русский, белорусский. Переводы библиотек на другие языки
+        // в приложение не попадают: оно меньше, а экран не получается наполовину английским, наполовину, например, немецким
+        localeFilters += ["en", "ru", "be"]
+        // Android 13+: язык можно выбрать только для этого приложения (Настройки телефона - Приложения - RadioJourney - Язык).
+        // Список языков для этого меню AGP собирает сам из папок values-* и res/resources.properties
+        generateLocaleConfig = true
+    }
+
+    // Google Play раздаёт приложение "по кусочкам" и по умолчанию кладёт на телефон только переводы на языки самого телефона.
+    // Нам нужны все: язык приложения можно выбрать отдельно от телефона. Переводов три, вес почти не меняется
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 }
 

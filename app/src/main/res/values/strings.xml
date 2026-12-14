@@ -1,7 +1,8 @@
 <resources>
     <!-- translatable="false" - строки, которые не переводятся (название, символы, адрес почты): в переводах их нет,
-         и Android берёт их отсюда. Чтобы добавить язык, создайте values-XX/strings.xml (например, values-be для белорусского)
-         и переведите в нём все остальные строки -->
+         и Android берёт их отсюда. Чтобы добавить язык, создайте values-XX/strings.xml (например, values-pl для польского)
+         и переведите в нём все остальные строки,
+         а потом допишите язык в localeFilters (app/build.gradle) -->
     <string name="app_name" translatable="false">RadioJourney</string>
 
     <string name="first_screen_tittle">Welcome to RadioJourney!</string>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Беларуская мова, афіцыйны правапіс -->
+<resources>
+    <string name="first_screen_tittle">Вітаем у RadioJourney!</string>
+    <string name="first_screen_text1_2">Пры першым запуску праграма спампоўвае спіс краін для карты. Калі ласка, крыху пачакайце. Калі загрузка не атрымаецца, праграма падкажа, што рабіць.</string>
+    <string name="first_screen_text3">Работа праграмы залежыць ад даступнасці сервера, адкуль бярэцца інфармацыя пра радыёстанцыі.</string>
+    <string name="first_screen_button">Пачаць падарожжа</string>
+
+    <string name="homeRadio_goToFavourites">Абранае</string>
+    <string name="homeRadio_mayNotWork">Акрамя таго, выбраная радыёстанцыя можа ў гэты момант не працаваць.</string>
+    <string name="homeRadio_youAreHere">Вы тут</string>
+    <string name="homeRadio_stationCount">Спіс радыёстанцый (%1$d)</string>
+    <string name="homeRadio_stationCountMore">Спіс радыёстанцый (%1$d+)</string>
+    <!-- Ніжні плэер: доўгае націсканне капіруе назву песні (SwipeRadioStationAdapter.copyNowPlaying) -->
+    <string name="player_songTitle">Назва песні</string>
+    <string name="player_songCopied">Назва песні скапіравана</string>
+    <string name="homeRadio_closeInfo">Закрыць</string>
+    <string name="homeRadio_loadingData">Загрузка даных…</string>
+    <string name="homeRadio_serverDown">Нешта пайшло не так: сервер недаступны. Паспрабуйце пазней</string>
+    <string name="exit_title">Выйсці з праграмы?</string>
+    <string name="exit_confirm">Выйсці</string>
+
+    <string name="dialogInternetTrouble_title">Праблема са злучэннем!</string>
+    <string name="dialogInternetTrouble_text">Узнікла праблема пры запыце на сервер. Паспрабуйце паўтарыць апошняе дзеянне або праверце падключэнне да інтэрнэту.</string>
+    <string name="dialogInternetTrouble_text3">Калі ласка, праверце падключэнне да інтэрнэту.</string>
+    <!-- Не ўдалося атрымаць даныя з сервера radio-browser - па прычынах (ServerError) -->
+    <string name="serverError_noNetwork_title">Няма падключэння да інтэрнэту</string>
+    <string name="serverError_noNetwork_text">Праверце, ці ўключаны Wi-Fi або мабільны інтэрнэт, і паспрабуйце яшчэ раз.</string>
+    <string name="serverError_notResponding_title">Сервер не адказвае</string>
+    <string name="serverError_notResponding_text">Сервер radio-browser.info, адкуль праграма бярэ спісы радыёстанцый, зараз не адказвае. Паспрабуйце пазней.</string>
+    <string name="button_retry">Паўтарыць</string>
+    <string name="button_cancel">Скасаваць</string>
+    <string name="serverError_connectionCut_title">Злучэнне абрываецца</string>
+    <string name="serverError_connectionCut_text">Сервер radio-browser.info адказвае, але злучэнне з ім абрываецца раней, чым прыходзіць увесь адказ. Падобна, што доступ да яго абмяжоўвае ваш інтэрнэт-правайдар — у некаторых сетках так бывае з замежнымі серверамі. Паспрабуйце пазней або праз іншую сетку.</string>
+    <string name="savedStationList_used">Сервер radio-browser.info недаступны. Паказаны спіс, захаваны %1$s</string>
+    <string name="stationList_onlyPopular">Увесь спіс не загрузіўся: злучэнне з серверам radio-browser.info абрываецца. Паказаны толькі самыя папулярныя станцыі (%1$d)</string>
+    <string name="dialogPleaseWait_title">Калі ласка, пачакайце!</string>
+    <string name="dialogPleaseWait_text">Спрабую падключыцца да радыёстанцыі</string>
+    <string name="dialog_close">(Націсніце на вольнае месца, каб закрыць акно)</string>
+    <string name="dialogPleaseWait_title2">Нешта пайшло не так</string>
+    <string name="dialogPleaseWait_text2">Падобна, што сервер з інфармацыяй пра радыёстанцыі часова не працуе. Калі ласка, паспрабуйце яшчэ раз пазней</string>
+    <string name="dialogPleaseWait_text5">Падчас апошняга запыту сервер з інфармацыяй пра радыёстанцыі быў недаступны. Вы можаце паўтарыць запыт або зайсці ў праграму пазней</string>
+    <!-- кароткія паведамленні ўнізе экрана (Snackbar) -->
+    <string name="error_loadingTooLong">Загрузка ідзе занадта доўга. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз</string>
+    <string name="error_noServerConnection">Не ўдалося падключыцца да сервера. Праверце падключэнне да інтэрнэту</string>
+    <string name="error_playerDisconnected">Сувязь з плэерам перарвалася</string>
+    <string name="error_playerNotStarted">Не ўдалося запусціць плэер</string>
+
+    <string name="radioStationList_title_loading">Запытваем у сервера спіс радыёстанцый…</string>
+    <string name="radioStationList_title_select">Спіс радыёстанцый. Выберыце:</string>
+    <string name="radioStationList_title_download">Націсніце тут, каб загрузіць і ўключыць гэты спіс радыёстанцый</string>
+    <string name="radioStationList_count">Лічыльнік націсканняў: </string>
+    <string name="radioStationList_empty">Тут пуста. Нешта пайшло не так</string>
+
+    <string name="downloading_playlist">Загрузка плэйліста</string>
+    <string name="downloading_radio_station">Падключэнне да радыёстанцыі</string>
+
+    <string name="favouriteRadioStationList_title">Абранае:</string>
+    <string name="favouriteRadioStationList_empty">Тут пуста. Паспрабуйце адзначаць зорачкай радыёстанцыі, якія вам спадабаліся.</string>
+
+    <string name="currentPlaylist_title">Бягучы плэйліст</string>
+    <string name="currentPlaylist_empty">Тут пуста</string>
+
+    <string name="settings_tittle2">Пра праграму</string>
+    <string name="settings_text1">RadioJourney — праграма з інтэрнэт-радыёстанцыямі з усяго свету на адной карце.</string>
+    <string name="settings_text2">Націсніце на краіну, спампуйце плэйліст і выбірайце радыёстанцыю, якую хочаце паслухаць. Станцыі, якія спадабаліся, адзначайце зорачкай, а станцыі, якіх няма ў каталогу, можна дадаць у «Мае станцыі».</string>
+    <string name="settings_text3">Спісы станцый прыходзяць з адкрытага каталога radio-browser.info: для кожнай краіны — да %1$d самых папулярных станцый. Калі каталог недаступны, праграма пакажа апошні захаваны спіс. Эфір вядуць самі радыёстанцыі, таму якая-небудзь з іх можа часова маўчаць. Назву песні, калі яна ёсць, таксама дасылае сама станцыя; каб скапіраваць яе, націсніце на плэер і патрымайце.</string>
+    <string name="settings_text4">Карту і межы краін паказвае Google Maps, каардынаты краін узяты з Google Public Data. Назвы краін атрыманы са знешніх крыніц і могуць не супадаць з афіцыйнымі.</string>
+    <string name="settings_text5">Праграма бясплатная, без рэкламы і без рэгістрацыі. Яна не збірае вашы даныя: абранае, свае станцыі і налады захоўваюцца толькі на вашым тэлефоне.</string>
+    <string name="settings_textMail">Пытанні і прапановы</string>
+    <string name="settings_mailMessage">Ваша паведамленне</string>
+    <string name="settings_mailChooser">Выберыце паштовую праграму</string>
+    <string name="settings_site">Сайт праекта</string>
+    <string name="settings_privacy">Палітыка прыватнасці</string>
+    <string name="settings_licenses">Ліцэнзіі</string>
+    <string name="settings_noBrowser">Не знайшлося праграмы, якая адкрые спасылку</string>
+
+    <!-- мае радыёстанцыі: спіс, які карыстальнік збірае сам, па спасылках на патокі -->
+    <string name="homeRadio_goToMyStations">Мае станцыі</string>
+    <string name="myStations_title">Мае радыёстанцыі</string>
+    <string name="myStations_hint">Станцыі, якія вы дадалі самі, — напрыклад, мясцовае радыё, якога няма ў каталогу. Дадайце спасылку на паток, і станцыя з’явіцца тут.</string>
+    <string name="myStations_empty">Спіс пусты. Націсніце +, каб дадаць станцыю па спасылцы на паток.</string>
+    <string name="myStations_addButton">Дадаць станцыю</string>
+    <string name="myStations_added">Станцыя дададзена</string>
+    <string name="myStations_saved">Змены захаваны</string>
+    <string name="myStations_editButton">Змяніць станцыю</string>
+    <string name="myStations_deleted">Станцыя выдалена</string>
+    <string name="myStations_delete_title">Выдаліць станцыю?</string>
+    <string name="myStations_delete_text">%1$s будзе выдалена з вашага спіса. Сама станцыя нікуды не дзенецца — яе можна зноў дадаць па той жа спасылцы.</string>
+    <string name="myStations_delete_confirm">Выдаліць</string>
+    <string name="addMyStation_title">Новая станцыя</string>
+    <string name="addMyStation_titleEdit">Змяніць станцыю</string>
+    <string name="addMyStation_name">Назва станцыі</string>
+    <string name="addMyStation_url">Спасылка на паток</string>
+    <string name="addMyStation_urlHelp">Звычайна спасылка заканчваецца на .mp3, .aac або .m3u8, і яе можна знайсці на сайце радыёстанцыі</string>
+    <string name="addMyStation_save">Захаваць</string>
+    <string name="addMyStation_error_name">Увядзіце назву — так станцыя будзе называцца ў спісе</string>
+    <string name="addMyStation_error_url">Спасылка павінна пачынацца з http:// або https://</string>
+    <string name="addMyStation_error_duplicate">Станцыя з такой спасылкай ужо ёсць у спісе</string>
+
+    <!-- exoplayer -->
+    <string name="notification_channel_name">Паток радыёстанцыі</string>
+    <string name="playerError_stream">Не ўдаецца прайграць паток гэтай станцыі</string>
+    <string name="playerError_url">Станцыя не адказвае па гэтай спасылцы</string>
+    <string name="playerError_unknown">Не ўдалося ўключыць станцыю</string>
+
+    <!-- дазволы: навошта яны праграме (паказваецца перад сістэмным акном) -->
+    <string name="permission_button_continue">Працягнуць</string>
+    <string name="permission_button_notNow">Не зараз</string>
+    <string name="permission_button_ok">Зразумела</string>
+    <string name="permission_button_settings">Налады</string>
+    <string name="permission_location_title">Навошта патрэбна месцазнаходжанне</string>
+    <string name="permission_location_text">Карта адкрыецца на той краіне, дзе вы знаходзіцеся, і радыёстанцыі побач з вамі будуць бачныя адразу. Месцазнаходжанне выкарыстоўваецца толькі на тэлефоне: яно нікуды не адпраўляецца і не захоўваецца. Без дазволу праграма таксама працуе — карту можна рухаць уручную.</string>
+    <string name="permission_location_denied_text">Карта адкрыецца на агульным выглядзе свету, а не на вашай краіне. Усё астатняе працуе як звычайна.</string>
+</resources>
