@@ -224,7 +224,10 @@ class NetworkRadioDataSource @Inject constructor(
         // distinct() - у одного сервера несколько IP-адресов (IPv4 и IPv6), и DNS возвращает его имя столько раз,
         // сколько у него адресов. Без distinct() мы бы ходили на один и тот же сервер по два раза подряд.
         // Шаг 2 документации: перемешать список, чтобы все пользователи приложения не нагружали один и тот же сервер
-        val servers = updateDNSList().distinct().shuffled()
+
+        // За серверами из DNS - запасные (FALLBACK_SERVERS), которых там нет: при сбое de1 ответит fi1.
+        // distinct() ещё раз - чтобы de1 из DNS и de1 из запасных не стали двумя попытками подряд
+        val servers = (updateDNSList().distinct().shuffled() + FALLBACK_SERVERS).distinct()
 
         // elapsedRealtime() - время с момента загрузки телефона. В отличие от System.currentTimeMillis() оно не прыгнет,
         // если пользователь (или сеть) переведёт часы, поэтому для измерения длительности берут именно его

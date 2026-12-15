@@ -245,15 +245,10 @@ class MainActivity : AppCompatActivity() {
             }
 
         binding?.imageStar?.setOnClickListener {
-            val radioStationList = swipeRadioStationAdapter.radioStationList
             val radioStationPosition = binding?.vpSong?.currentItem ?: return@setOnClickListener
-            var currentRadioStation: RadioStationPresentation? = null
-
-            if (radioStationList.isNotEmpty()) {
-                currentRadioStation = radioStationList[radioStationPosition]
-            }
-
-            currentRadioStation?.let {
+            // getOrNull, а не [index]: сразу после смены плейлиста на более короткий ViewPager ещё может стоять
+            // на позиции из старого списка (такое падение уже было, см. "Index: 14, Size: 4" ниже)
+            swipeRadioStationAdapter.radioStationList.getOrNull(radioStationPosition)?.let {
                 mainViewModel.checkIsStationInFavouritesAndChangeTheStar(it)
             }
         }

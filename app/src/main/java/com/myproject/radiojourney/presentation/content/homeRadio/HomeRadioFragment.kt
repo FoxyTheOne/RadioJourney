@@ -388,12 +388,14 @@ class HomeRadioFragment : Fragment(), OnMapReadyCallback {
 
     private fun initListeners() {
         binding?.apply {
-            // Кнопки на карте
+            // Кнопки на карте. Только когда карта готова (isMapReady): кнопки видны сразу, а карта - чуть позже
+            // (или никогда, если на телефоне нет сервисов Google). Раньше нажатие в этот момент роняло приложение:
+            // mMap ещё не инициализирован или остался от старой, уже уничтоженной карты
             buttonZoomPlus.setOnClickListener {
-                mMap.animateCamera(CameraUpdateFactory.zoomIn())
+                if (isMapReady) mMap.animateCamera(CameraUpdateFactory.zoomIn())
             }
             buttonZoomMinus.setOnClickListener {
-                mMap.animateCamera(CameraUpdateFactory.zoomOut())
+                if (isMapReady) mMap.animateCamera(CameraUpdateFactory.zoomOut())
             }
 
             // Закрыть информационный блок. Навсегда: текст можно перечитать в "О программе" (кнопка "i").
