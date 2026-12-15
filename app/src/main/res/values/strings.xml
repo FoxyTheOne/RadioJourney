@@ -61,7 +61,7 @@
     <string name="downloading_playlist">Downloading playlist</string>
     <string name="downloading_radio_station">Connecting to the radio station</string>
 
-    <string name="favouriteRadioStationList_title">My favorites:</string>
+    <string name="favouriteRadioStationList_title">My favorites</string>
     <string name="favouriteRadioStationList_empty">It\'s empty here. Try adding stars to your favorite stations.</string>
 
     <string name="currentPlaylist_title">Current playlist</string>
