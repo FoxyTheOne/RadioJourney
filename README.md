@@ -118,16 +118,16 @@ improving.
   opens the list of up to 300 of the country's most popular stations.
 - **Player at the bottom of the screen.** Visible on every screen, stations are switched by swiping,
   plays in the background and is controlled from the notification.
-- **Favourites.** Tap the star and the station goes to a separate list that can be played as a
+- **Favorites.** Tap the star and the station goes to a separate list that can be played as a
   playlist.
-- **Your own stations.** A station that is missing from the catalogue can be added by its stream
+- **Your own stations.** A station that is missing from the catalog can be added by its stream
   link, then edited or deleted.
 - **Current playlist.** The stations currently loaded in the player, with the playing one
   highlighted.
-- **Works on a poor connection.** Station lists are kept on the phone: if the catalogue server is
+- **Works on a poor connection.** Station lists are kept on the phone: if the catalog server is
   unavailable, the app shows the saved list and explains what happened.
 
-Station data comes from the open [radio-browser.info](https://www.radio-browser.info/) catalogue,
+Station data comes from the open [radio-browser.info](https://www.radio-browser.info/) catalog,
 which is free to use in both free and commercial software.
 
 ## Tech stack
@@ -160,7 +160,7 @@ Without my written permission you may not:
 
 - copy the code, in whole or in part, into other projects;
 - publish the app or a modified version of it in app stores;
-- use the app's design — screens, colours, icons, texts or the RadioJourney name.
+- use the app's design — screens, colors, icons, texts or the RadioJourney name.
 
 You may read the code, learn from it, discuss it with me and ask questions in Issues.
 
@@ -168,7 +168,7 @@ If you would like to use any of it, please write to me — I am very likely fine
 to know where and how.
 
 Third-party material used under its own terms:
-the [radio-browser.info](https://www.radio-browser.info/) catalogue, the station artwork in the
+the [radio-browser.info](https://www.radio-browser.info/) catalog, the station artwork in the
 notification from [pixabay.com](https://pixabay.com/), country coordinates
 from [Google public data](https://developers.google.com/public-data/), the Comfortaa font and
 open-source libraries. The full list with licenses is on

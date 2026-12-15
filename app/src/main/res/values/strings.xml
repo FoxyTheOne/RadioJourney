@@ -61,17 +61,17 @@
     <string name="downloading_playlist">Downloading playlist</string>
     <string name="downloading_radio_station">Connecting to the radio station</string>
 
-    <string name="favouriteRadioStationList_title">My favourites:</string>
-    <string name="favouriteRadioStationList_empty">It\'s empty here. Try adding stars to your favourite stations.</string>
+    <string name="favouriteRadioStationList_title">My favorites:</string>
+    <string name="favouriteRadioStationList_empty">It\'s empty here. Try adding stars to your favorite stations.</string>
 
     <string name="currentPlaylist_title">Current playlist</string>
     <string name="currentPlaylist_empty">Playlist is empty</string>
 
     <string name="settings_tittle2">About</string>
     <string name="settings_text1">RadioJourney is an app with internet radio stations from all over the world on one map.</string>
-    <string name="settings_text2">Tap a country, download its playlist and choose a station to listen to. Star the stations you like. Stations missing from the catalogue can be added in “My stations”.</string>
-    <string name="settings_text3">Station lists come from the open radio-browser.info catalogue: up to %1$d of the most popular stations for each country. If the catalogue is unavailable, the app shows the last saved list. Stations broadcast on their own, so one of them may be silent for a while. The song title, when shown, also comes from the station itself; to copy it, press and hold the player.</string>
-    <string name="settings_text4">The map and country borders are shown by Google Maps and country coordinates come from Google Public Data. Country names come from external sources and may differ from official ones.</string><string name="settings_text5">The app is free, has no ads and needs no sign up. It does not collect your data: favourites, your own stations and settings stay on your phone.</string>
+    <string name="settings_text2">Tap a country, download its playlist and choose a station to listen to. Star the stations you like. Stations missing from the catalog can be added in “My stations”.</string>
+    <string name="settings_text3">Station lists come from the open radio-browser.info catalog: up to %1$d of the most popular stations for each country. If the catalog is unavailable, the app shows the last saved list. Stations broadcast on their own, so one of them may be silent for a while. The song title, when shown, also comes from the station itself; to copy it, press and hold the player.</string>
+    <string name="settings_text4">The map and country borders are shown by Google Maps and country coordinates come from Google Public Data. Country names come from external sources and may differ from official ones.</string><string name="settings_text5">The app is free, has no ads and needs no sign up. It does not collect your data: favorites, your own stations and settings stay on your phone.</string>
     <string name="settings_textMail">Questions and ideas</string>
     <string name="settings_mail" translatable="false">gartel.av@gmail.com</string>
     <string name="settings_mailMessage">Your message</string>
@@ -84,7 +84,7 @@
     <!-- my stations: the list the user fills in by hand, with links to streams -->
     <string name="homeRadio_goToMyStations">My stations</string>
     <string name="myStations_title">My stations</string>
-    <string name="myStations_hint">Stations you add yourself - for example, a local radio that is missing from the catalogue. Add a link to its stream and it will appear here.</string>
+    <string name="myStations_hint">Stations you add yourself - for example, a local radio that is missing from the catalog. Add a link to its stream and it will appear here.</string>
     <string name="myStations_empty">The list is empty. Tap + to add a station by its stream link.</string>
     <string name="myStations_addButton">Add a station</string>
     <string name="myStations_added">Station added</string>
