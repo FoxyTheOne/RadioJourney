@@ -23,7 +23,7 @@
     <string name="dialogInternetTrouble_title">Праблема са злучэннем!</string>
     <string name="dialogInternetTrouble_text">Узнікла праблема пры запыце на сервер. Паспрабуйце паўтарыць апошняе дзеянне або праверце падключэнне да інтэрнэту.</string>
     <string name="dialogInternetTrouble_text3">Калі ласка, праверце падключэнне да інтэрнэту.</string>
-    <!-- Не ўдалося атрымаць даныя з сервера radio-browser - па прычынах (ServerError) -->
+    <!-- Не ўдалося атрымаць даныя з сервера radio-browser — па прычынах (ServerError) -->
     <string name="serverError_noNetwork_title">Няма падключэння да інтэрнэту</string>
     <string name="serverError_noNetwork_text">Праверце, ці ўключаны Wi-Fi або мабільны інтэрнэт, і паспрабуйце яшчэ раз.</string>
     <string name="serverError_notResponding_title">Сервер не адказвае</string>
@@ -50,12 +50,12 @@
     <string name="radioStationList_title_select">Спіс радыёстанцый. Выберыце:</string>
     <string name="radioStationList_title_download">Націсніце тут, каб загрузіць і ўключыць гэты спіс радыёстанцый</string>
     <string name="radioStationList_count">Лічыльнік націсканняў: </string>
-    <string name="radioStationList_empty">Тут пуста. Нешта пайшло не так</string>
+    <string name="radioStationList_empty">Тут пуста. Нешта пайшло не так.</string>
 
     <string name="downloading_playlist">Загрузка плэйліста</string>
     <string name="downloading_radio_station">Падключэнне да радыёстанцыі</string>
 
-    <string name="favouriteRadioStationList_title">Абранае:</string>
+    <string name="favouriteRadioStationList_title">Абранае</string>
     <string name="favouriteRadioStationList_empty">Тут пуста. Паспрабуйце адзначаць зорачкай радыёстанцыі, якія вам спадабаліся.</string>
 
     <string name="currentPlaylist_title">Бягучы плэйліст</string>
@@ -77,7 +77,7 @@
 
     <!-- мае радыёстанцыі: спіс, які карыстальнік збірае сам, па спасылках на патокі -->
     <string name="homeRadio_goToMyStations">Мае станцыі</string>
-    <string name="myStations_title">Мае радыёстанцыі</string>
+    <string name="myStations_title">Мае станцыі</string>
     <string name="myStations_hint">Станцыі, якія вы дадалі самі, — напрыклад, мясцовае радыё, якога няма ў каталогу. Дадайце спасылку на паток, і станцыя з’явіцца тут.</string>
     <string name="myStations_empty">Спіс пусты. Націсніце +, каб дадаць станцыю па спасылцы на паток.</string>
     <string name="myStations_addButton">Дадаць станцыю</string>
@@ -86,7 +86,7 @@
     <string name="myStations_editButton">Змяніць станцыю</string>
     <string name="myStations_deleted">Станцыя выдалена</string>
     <string name="myStations_delete_title">Выдаліць станцыю?</string>
-    <string name="myStations_delete_text">%1$s будзе выдалена з вашага спіса. Сама станцыя нікуды не дзенецца — яе можна зноў дадаць па той жа спасылцы.</string>
+    <string name="myStations_delete_text">«%1$s» будзе выдалена з вашага спіса. Сама станцыя нікуды не дзенецца — яе можна зноў дадаць па той жа спасылцы.</string>
     <string name="myStations_delete_confirm">Выдаліць</string>
     <string name="addMyStation_title">Новая станцыя</string>
     <string name="addMyStation_titleEdit">Змяніць станцыю</string>
