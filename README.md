@@ -7,6 +7,8 @@ Android-приложение для прослушивания интернет-
 проект, который я
 продолжаю развивать.
 
+📻 **[Скачать в Google Play](https://play.google.com/store/apps/details?id=io.github.foxytheone.radiojourney)** — бесплатно, без рекламы и регистрации.
+
 *[English version below](#english)*
 
 <p>
@@ -104,6 +106,8 @@ and listen to its stations.
 
 Made by Alina Piatrova. It started as my graduate work and is now a personal project that I keep
 improving.
+
+📻 **[Get it on Google Play](https://play.google.com/store/apps/details?id=io.github.foxytheone.radiojourney)** — free, with no ads and no sign-up.
 
 <p>
   <img src="docs/screenshots/map.png" width="200" alt="Map with country markers"/>
