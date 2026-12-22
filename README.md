@@ -10,10 +10,10 @@ Android-приложение для прослушивания интернет-
 *[English version below](#english)*
 
 <p>
-  <img src="docs/screenshots/map.jpg" width="200" alt="Карта с маркерами стран"/>
-  <img src="docs/screenshots/current-playlist.jpg" width="200" alt="Текущий плейлист"/>
-  <img src="docs/screenshots/my-stations.jpg" width="200" alt="Мои радиостанции"/>
-  <img src="docs/screenshots/new-station.jpg" width="200" alt="Добавление своей станции"/>
+  <img src="docs/screenshots/map.png" width="200" alt="Карта с маркерами стран"/>
+  <img src="docs/screenshots/current-playlist.png" width="200" alt="Текущий плейлист"/>
+  <img src="docs/screenshots/my-stations.png" width="200" alt="Мои радиостанции"/>
+  <img src="docs/screenshots/new-station.png" width="200" alt="Добавление своей станции"/>
 </p>
 
 ---
@@ -106,10 +106,10 @@ Made by Alina Piatrova. It started as my graduate work and is now a personal pro
 improving.
 
 <p>
-  <img src="docs/screenshots/map.jpg" width="200" alt="Map with country markers"/>
-  <img src="docs/screenshots/current-playlist.jpg" width="200" alt="Current playlist"/>
-  <img src="docs/screenshots/my-stations.jpg" width="200" alt="My stations"/>
-  <img src="docs/screenshots/new-station.jpg" width="200" alt="Adding your own station"/>
+  <img src="docs/screenshots/map.png" width="200" alt="Map with country markers"/>
+  <img src="docs/screenshots/current-playlist.png" width="200" alt="Current playlist"/>
+  <img src="docs/screenshots/my-stations.png" width="200" alt="My stations"/>
+  <img src="docs/screenshots/new-station.png" width="200" alt="Adding your own station"/>
 </p>
 
 ## Features
