@@ -215,7 +215,8 @@ class HomeRadioFragment : Fragment(), OnMapReadyCallback {
             arguments?.parcelable<RadioStationPresentation>("my_station")
                 ?.let { myStation ->
                     Log.d(TAG, "!! PLAYLIST_UPDATE: Передан аргумент с ключом my_station")
-                    stationUuid = myStation.stationuuid
+                    // stationUuid нарочно не заполняем: по нему ниже отправляется отметка "станцию слушают" в каталог
+                    // radio-browser, а своей станции там нет - её id придумало само приложение
 
                     val curCountryCode =
                         mainViewModel.curPlayingSong.value?.mediaMetadata?.subtitle.toString()
@@ -236,7 +237,11 @@ class HomeRadioFragment : Fragment(), OnMapReadyCallback {
                     Log.d(TAG, "!! PLAYLIST_UPDATE: Передан аргумент с ключом radio_station")
                     Log.d("UI_DEBUG", "PLAYER_DEBUG: Country selected: ${radioStation.countryCode}")
                     // Здесь мы получаем выбранную станцию из списка радиостанций по клику. Необходимо передать её в наш новый плейер
-                    stationUuid = radioStation.stationuuid
+                    // Своя станция приходит и сюда - из "Текущего плейлиста". Отметку о ней в каталог не отправляем:
+                    // в radio-browser её нет, её id придумало само приложение
+                    if (radioStation.countryCode != MY_STATIONS_COUNTRY_CODE) {
+                        stationUuid = radioStation.stationuuid
+                    }
 
                     val curCountryCode =
                         mainViewModel.curPlayingSong.value?.mediaMetadata?.subtitle.toString()
