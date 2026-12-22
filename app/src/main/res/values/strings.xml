@@ -74,7 +74,7 @@
     <string name="settings_text4">The map and country borders are shown by Google Maps and country coordinates come from Google Public Data. Country names come from external sources and may differ from official ones.</string>
     <string name="settings_text5">The app is free, has no ads and needs no sign-up. It does not collect your data: favorites, your own stations and settings stay on your phone.</string>
     <string name="settings_textMail">Questions and ideas</string>
-    <string name="settings_mail" translatable="false">gartel.av@gmail.com</string>
+    <string name="settings_mail" translatable="false">foxynest.apps@gmail.com</string>
     <string name="settings_mailMessage">Your message</string>
     <string name="settings_mailChooser">Choose an email app</string>
     <string name="settings_site">Project website</string>

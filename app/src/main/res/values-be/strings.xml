@@ -6,7 +6,7 @@
     <string name="first_screen_text3">Работа праграмы залежыць ад даступнасці сервера, адкуль бярэцца інфармацыя пра радыёстанцыі.</string>
     <string name="first_screen_button">Пачаць падарожжа</string>
 
-    <string name="homeRadio_goToFavourites">Абранае</string>
+    <string name="homeRadio_goToFavourites">Упадабанае</string>
     <string name="homeRadio_mayNotWork">Акрамя таго, выбраная радыёстанцыя можа ў гэты момант не працаваць.</string>
     <string name="homeRadio_youAreHere">Вы тут</string>
     <string name="homeRadio_stationCount">Спіс радыёстанцый (%1$d)</string>
@@ -55,7 +55,7 @@
     <string name="downloading_playlist">Загрузка плэйліста</string>
     <string name="downloading_radio_station">Падключэнне да радыёстанцыі</string>
 
-    <string name="favouriteRadioStationList_title">Абранае</string>
+    <string name="favouriteRadioStationList_title">Упадабанае</string>
     <string name="favouriteRadioStationList_empty">Тут пуста. Паспрабуйце адзначаць зорачкай радыёстанцыі, якія вам спадабаліся.</string>
 
     <string name="currentPlaylist_title">Бягучы плэйліст</string>
@@ -66,7 +66,7 @@
     <string name="settings_text2">Націсніце на краіну, спампуйце плэйліст і выбірайце радыёстанцыю, якую хочаце паслухаць. Станцыі, якія спадабаліся, адзначайце зорачкай, а станцыі, якіх няма ў каталогу, можна дадаць у «Мае станцыі».</string>
     <string name="settings_text3">Спісы станцый прыходзяць з адкрытага каталога radio-browser.info: для кожнай краіны — да %1$d самых папулярных станцый. Калі каталог недаступны, праграма пакажа апошні захаваны спіс. Эфір вядуць самі радыёстанцыі, таму якая-небудзь з іх можа часова маўчаць. Назву песні, калі яна ёсць, таксама дасылае сама станцыя; каб скапіраваць яе, націсніце на плэер і патрымайце.</string>
     <string name="settings_text4">Карту і межы краін паказвае Google Maps, каардынаты краін узяты з Google Public Data. Назвы краін атрыманы са знешніх крыніц і могуць не супадаць з афіцыйнымі.</string>
-    <string name="settings_text5">Праграма бясплатная, без рэкламы і без рэгістрацыі. Яна не збірае вашы даныя: абранае, свае станцыі і налады захоўваюцца толькі на вашым тэлефоне.</string>
+    <string name="settings_text5">Праграма бясплатная, без рэкламы і без рэгістрацыі. Яна не збірае вашы даныя: упадабанае, свае станцыі і налады захоўваюцца толькі на вашым тэлефоне.</string>
     <string name="settings_textMail">Пытанні і прапановы</string>
     <string name="settings_mailMessage">Ваша паведамленне</string>
     <string name="settings_mailChooser">Выберыце паштовую праграму</string>
@@ -75,11 +75,11 @@
     <string name="settings_licenses">Ліцэнзіі</string>
     <string name="settings_noBrowser">Не знайшлося праграмы, якая адкрые спасылку</string>
 
-    <!-- мае радыёстанцыі: спіс, які карыстальнік збірае сам, па спасылках на патокі -->
+    <!-- мае радыёстанцыі: спіс, які карыстальнік збірае сам, па спасылках на эфір -->
     <string name="homeRadio_goToMyStations">Мае станцыі</string>
     <string name="myStations_title">Мае станцыі</string>
-    <string name="myStations_hint">Станцыі, якія вы дадалі самі, — напрыклад, мясцовае радыё, якога няма ў каталогу. Дадайце спасылку на паток, і станцыя з’явіцца тут.</string>
-    <string name="myStations_empty">Спіс пусты. Націсніце +, каб дадаць станцыю па спасылцы на паток.</string>
+    <string name="myStations_hint">Станцыі, якія вы дадалі самі, — напрыклад, мясцовае радыё, якога няма ў каталогу. Дадайце спасылку на эфір, і станцыя з’явіцца тут.</string>
+    <string name="myStations_empty">Спіс пусты. Націсніце +, каб дадаць станцыю па спасылцы на эфір.</string>
     <string name="myStations_addButton">Дадаць станцыю</string>
     <string name="myStations_added">Станцыя дададзена</string>
     <string name="myStations_saved">Змены захаваны</string>
@@ -91,7 +91,7 @@
     <string name="addMyStation_title">Новая станцыя</string>
     <string name="addMyStation_titleEdit">Змяніць станцыю</string>
     <string name="addMyStation_name">Назва станцыі</string>
-    <string name="addMyStation_url">Спасылка на паток</string>
+    <string name="addMyStation_url">Спасылка на эфір</string>
     <string name="addMyStation_urlHelp">Звычайна спасылка заканчваецца на .mp3, .aac або .m3u8, і яе можна знайсці на сайце радыёстанцыі</string>
     <string name="addMyStation_save">Захаваць</string>
     <string name="addMyStation_error_name">Увядзіце назву — так станцыя будзе называцца ў спісе</string>
@@ -99,8 +99,8 @@
     <string name="addMyStation_error_duplicate">Станцыя з такой спасылкай ужо ёсць у спісе</string>
 
     <!-- exoplayer -->
-    <string name="notification_channel_name">Паток радыёстанцыі</string>
-    <string name="playerError_stream">Не ўдаецца прайграць паток гэтай станцыі</string>
+    <string name="notification_channel_name">Эфір радыёстанцыі</string>
+    <string name="playerError_stream">Не ўдаецца прайграць эфір гэтай станцыі</string>
     <string name="playerError_url">Станцыя не адказвае па гэтай спасылцы</string>
     <string name="playerError_unknown">Не ўдалося ўключыць станцыю</string>
 
