@@ -35,10 +35,11 @@
             app:destination="@id/settingsFragment" />
     </fragment>
 
-    <!-- Все экраны ниже открываются с карты. Назад на карту они возвращаются через popBackStack (стрелка и системная
-         кнопка "Назад" работают одинаково), а выбранную станцию передают на карту действием с popUpTo + popUpToInclusive:
-         новая карта заменяет старую, а не ложится поверх неё. Раньше каждое возвращение открывало ещё одну карту,
-         и стек рос: системная кнопка "Назад" потом проходила их все по очереди -->
+    <!-- Экраны ниже открываются с карты ("Мои песни" - ещё и из избранного и из плеера). Назад на карту они
+         возвращаются через popBackStack (стрелка и системная кнопка "Назад" работают одинаково), а выбранную станцию
+         передают на карту действием с popUpTo + popUpToInclusive: новая карта заменяет старую, а не ложится поверх неё.
+         Раньше каждое возвращение открывало ещё одну карту, и стек рос: системная кнопка "Назад" потом проходила
+         их все по очереди -->
     <fragment
         android:id="@+id/radioListFragment"
         android:name="com.myproject.radiojourney.presentation.content.radioStationList.radioList.RadioListFragment"
@@ -59,6 +60,9 @@
         android:id="@+id/favouriteListFragment"
         android:name="com.myproject.radiojourney.presentation.content.radioStationList.favourite.FavouriteListFragment"
         android:label="FavouriteListFragment">
+        <action
+            android:id="@+id/action_favouriteListFragment_to_mySongsFragment"
+            app:destination="@id/mySongsFragment" />
         <action
             android:id="@+id/action_favouriteListFragment_to_homeRadioFragment"
             app:destination="@id/homeRadioFragment"
@@ -118,5 +122,18 @@
         android:id="@+id/settingsFragment"
         android:name="com.myproject.radiojourney.presentation.content.settingsFragment.SettingsFragment"
         android:label="SettingsFragment" />
+
+    <!-- Мои песни: названия песен, сохранённые долгим нажатием на плеер. Плеер виден на всех экранах, поэтому и открыть
+             список можно с любого: действие глобальное, то есть лежит в самом графе, а не внутри одного экрана.
+             launchSingleTop: если список уже открыт, второй такой же поверх него не появится -->
+    <fragment
+        android:id="@+id/mySongsFragment"
+        android:name="com.myproject.radiojourney.presentation.content.mySongs.MySongsFragment"
+        android:label="MySongsFragment" />
+
+    <action
+        android:id="@+id/action_global_mySongsFragment"
+        app:destination="@id/mySongsFragment"
+        app:launchSingleTop="true" />
 
 </navigation>

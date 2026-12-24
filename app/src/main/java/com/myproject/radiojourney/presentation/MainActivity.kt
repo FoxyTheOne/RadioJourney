@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -15,6 +16,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -23,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.myproject.radiojourney.R
 import com.myproject.radiojourney.databinding.ActivityMainBinding
 import com.myproject.radiojourney.other.Constants
+import com.myproject.radiojourney.other.Constants.MESSAGE_WITH_BUTTON_MS
 import com.myproject.radiojourney.presentation.common.InfoDialog
 import com.myproject.radiojourney.presentation.common.collectWhenStarted
 import com.myproject.radiojourney.presentation.common.fallbackStationListMessage
@@ -234,6 +237,10 @@ class MainActivity : AppCompatActivity() {
             navController.navigateSafely(HomeRadioFragmentDirections.actionHomeRadioFragmentToCurrentPlaylistFragment())
         }
 
+        // Долгое нажатие на плеер скопировало название песни - сохраняем её в "Мои песни"
+        swipeRadioStationAdapter.onSongCopied =
+            { title, stationName -> mainViewModel.saveSong(title, stationName) }
+
         // Let's add a listener to our NavController to hide BottomBar when we are on the first page, where we are cashing
         navController
             .addOnDestinationChangedListener { _, destination, _ ->
@@ -353,6 +360,9 @@ class MainActivity : AppCompatActivity() {
             swipeRadioStationAdapter.setNowPlaying(nowPlaying?.stationKey, nowPlaying?.title)
         }
 
+        // Песня скопирована и сохранена (или не сохранилась)
+        collectWhenStarted(mainViewModel.songSaved) { isSaved -> showSongSavedMessage(isSaved) }
+
         // Выбрали станцию, которая уже в плеере: curPlayingSong об этом не сообщит (станция та же), а нижний плеер
         // мог показывать другую - возвращаем его на играющую (подробнее - MainViewModel.showPlayingStationInPager)
         collectWhenStarted(mainViewModel.showPlayingStationInPager) { radioStation ->
@@ -420,6 +430,27 @@ class MainActivity : AppCompatActivity() {
                 MainViewModel.LoadingState.NONE -> Unit
             }
         }
+    }
+
+    // "Песня скопирована и сохранена" с кнопкой "Открыть": так о списке "Мои песни" узнают в тот момент, когда он нужен
+    private fun showSongSavedMessage(isSaved: Boolean) {
+        val rootLayout = binding?.rootLayout ?: return
+        val message = if (isSaved) R.string.mySongs_saved else R.string.mySongs_error
+        val snackbar =
+            Snackbar.make(rootLayout.rootView, message, MESSAGE_WITH_BUTTON_MS).setTextMaxLines(4)
+        // С Android 13 после копирования система показывает внизу слева своё окошко со скопированным текстом, и оно
+        // закрывало бы половину нашего сообщения. Поэтому поднимаем сообщение над ним
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            snackbar.view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin =
+                    resources.getDimensionPixelSize(R.dimen.snackbar_aboveClipboardMargin)
+            }
+        }
+        // Список уже открыт - новая песня и так появится в нём сверху
+        if (isSaved && navController.currentDestination?.id != R.id.mySongsFragment) {
+            snackbar.setAction(R.string.mySongs_open) { navController.navigateSafely(R.id.action_global_mySongsFragment) }
+        }
+        snackbar.show()
     }
 
     private fun onPlaylistChanged(playlist: MainViewModel.Playlist) {

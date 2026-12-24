@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Беларуская мова, афіцыйны правапіс -->
+<?xml version="1.0" encoding="utf-8"?><!-- Беларуская мова, афіцыйны правапіс -->
 <resources>
     <string name="first_screen_tittle">Вітаем у RadioJourney!</string>
     <string name="first_screen_text1_2">Пры першым запуску праграма спампоўвае спіс краін для карты. Калі ласка, крыху пачакайце. Калі загрузка не атрымаецца, праграма падкажа, што рабіць.</string>
@@ -64,9 +63,9 @@
     <string name="settings_tittle2">Пра праграму</string>
     <string name="settings_text1">RadioJourney — праграма з інтэрнэт-радыёстанцыямі з усяго свету на адной карце.</string>
     <string name="settings_text2">Націсніце на краіну, спампуйце плэйліст і выбірайце радыёстанцыю, якую хочаце паслухаць. Станцыі, якія спадабаліся, адзначайце зорачкай, а станцыі, якіх няма ў каталогу, можна дадаць у «Мае станцыі».</string>
-    <string name="settings_text3">Спісы станцый прыходзяць з адкрытага каталога radio-browser.info: для кожнай краіны — да %1$d самых папулярных станцый. Калі каталог недаступны, праграма пакажа апошні захаваны спіс. Эфір вядуць самі радыёстанцыі, таму якая-небудзь з іх можа часова маўчаць. Назву песні, калі яна ёсць, таксама дасылае сама станцыя; каб скапіраваць яе, націсніце на плэер і патрымайце.</string>
+    <string name="settings_text3">Спісы станцый прыходзяць з адкрытага каталога radio-browser.info: для кожнай краіны — да %1$d самых папулярных станцый. Калі каталог недаступны, праграма пакажа апошні захаваны спіс. Эфір вядуць самі радыёстанцыі, таму якая-небудзь з іх можа часова маўчаць. Назву песні, калі яна ёсць, таксама дасылае сама станцыя; каб скапіраваць яе і захаваць у «Мае песні», націсніце на плэер і патрымайце. Спіс адкрываецца нотай ва «Упадабаным».</string>
     <string name="settings_text4">Карту і межы краін паказвае Google Maps, каардынаты краін узяты з Google Public Data. Назвы краін атрыманы са знешніх крыніц і могуць не супадаць з афіцыйнымі.</string>
-    <string name="settings_text5">Праграма бясплатная, без рэкламы і без рэгістрацыі. Яна не збірае вашы даныя: упадабанае, свае станцыі і налады захоўваюцца толькі на вашым тэлефоне.</string>
+    <string name="settings_text5">Праграма бясплатная, без рэкламы і без рэгістрацыі. Яна не збірае вашы даныя: упадабанае, свае станцыі, захаваныя песні і налады захоўваюцца толькі на вашым тэлефоне.</string>
     <string name="settings_textMail">Пытанні і прапановы</string>
     <string name="settings_mailMessage">Ваша паведамленне</string>
     <string name="settings_mailChooser">Выберыце паштовую праграму</string>
@@ -97,6 +96,21 @@
     <string name="addMyStation_error_name">Увядзіце назву — так станцыя будзе называцца ў спісе</string>
     <string name="addMyStation_error_url">Спасылка павінна пачынацца з http:// або https://</string>
     <string name="addMyStation_error_duplicate">Станцыя з такой спасылкай ужо ёсць у спісе</string>
+
+    <!-- мае песні: назвы песень, захаваныя доўгім націсканнем на плэер -->
+    <string name="mySongs_title">Мае песні</string>
+    <string name="mySongs_hint">Націсніце на песню, каб скапіраваць яе назву.</string>
+    <string name="mySongs_empty">Тут пакуль пуста. Калі ў плэеры відаць назва песні, націсніце на плэер і патрымайце: назва скапіруецца і з’явіцца тут.</string>
+    <string name="mySongs_saved">Песня скапіравана і захавана ў «Мае песні»</string>
+    <string name="mySongs_open">Адкрыць</string>
+    <string name="mySongs_copyAll">Скапіраваць усе</string>
+    <string name="mySongs_allCopied">Усе песні скапіраваны</string>
+    <string name="mySongs_deleteButton">Выдаліць песню</string>
+    <string name="mySongs_deleted">Песня выдалена</string>
+    <string name="mySongs_undo">Скасаваць</string>
+    <string name="mySongs_error">Не ўдалося захаваць змену. Магчыма, на тэлефоне скончылася месца</string>
+    <string name="clipboard_error">Не ўдалося скапіраваць тэкст</string>
+    <string name="button_back">Назад</string>
 
     <!-- exoplayer -->
     <string name="notification_channel_name">Эфір радыёстанцыі</string>

@@ -30,6 +30,7 @@ Android-приложение для прослушивания интернет-
   плейлист.
 - **Свои станции.** Станцию, которой нет в каталоге, можно добавить самому по ссылке на поток, а
   потом изменить или удалить.
+- **Мои песни.** Долгое нажатие на плеер копирует название песни и сохраняет его в список; скопировать можно одну песню или сразу все.
 - **Текущий плейлист.** Список станций, которые сейчас в плеере, с подсветкой играющей станции.
 - **Работа при плохой связи.** Списки станций сохраняются в телефоне: если сервер каталога
   недоступен, приложение покажет сохранённый список и объяснит, что произошло.
@@ -49,7 +50,7 @@ Android-приложение для прослушивания интернет-
 | Экраны                 | View (не Compose), View Binding, Navigation Component с Safe Args                |
 | Асинхронность          | Coroutines, Flow (StateFlow / SharedFlow / Channel)                              |
 | Сеть                   | Retrofit2 + OkHttp + Gson                                                        |
-| База данных            | Room (страны для карты, избранное, свои станции, сохранённые списки)             |
+| База данных            | Room (страны для карты, избранное, свои станции, песни, сохранённые списки)      |
 | Настройки              | DataStore Preferences                                                            |
 | Фоновая загрузка       | WorkManager (список стран)                                                       |
 | Радио                  | media3 (ExoPlayer + MediaLibraryService), фоновое воспроизведение с уведомлением |
@@ -126,6 +127,7 @@ improving.
   playlist.
 - **Your own stations.** A station that is missing from the catalog can be added by its stream
   link, then edited or deleted.
+- **My songs.** A long press on the player copies the song title and saves it to a list; songs can be copied one by one or all at once.
 - **Current playlist.** The stations currently loaded in the player, with the playing one
   highlighted.
 - **Works on a poor connection.** Station lists are kept on the phone: if the catalog server is

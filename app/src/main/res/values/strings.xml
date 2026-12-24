@@ -17,7 +17,7 @@
     <string name="homeRadio_youAreHere">You are here</string>
     <string name="homeRadio_stationCount">Radio stations (%1$d)</string>
     <string name="homeRadio_stationCountMore">Radio stations (%1$d+)</string>
-    <!-- Bottom player: long press copies the song title (SwipeRadioStationAdapter.copyNowPlaying) -->
+    <!-- Bottom player: long press copies and saves the song title (SwipeRadioStationAdapter.copyNowPlaying) -->
     <string name="player_songTitle">Song title</string>
     <string name="player_songCopied">Song title copied</string>
     <string name="homeRadio_closeInfo">Close</string>
@@ -70,9 +70,9 @@
     <string name="settings_tittle2">About</string>
     <string name="settings_text1">RadioJourney is an app with internet radio stations from all over the world on one map.</string>
     <string name="settings_text2">Tap a country, download its playlist and choose a station to listen to. Star the stations you like. Stations missing from the catalog can be added in “My stations”.</string>
-    <string name="settings_text3">Station lists come from the open radio-browser.info catalog: up to %1$d of the most popular stations for each country. If the catalog is unavailable, the app shows the last saved list. Stations broadcast on their own, so one of them may be silent for a while. The song title, when shown, also comes from the station itself; to copy it, press and hold the player.</string>
+    <string name="settings_text3">Station lists come from the open radio-browser.info catalog: up to %1$d of the most popular stations for each country. If the catalog is unavailable, the app shows the last saved list. Stations broadcast on their own, so one of them may be silent for a while. The song title, when shown, also comes from the station itself; to copy it and save it to “My songs”, press and hold the player. The list opens with the note icon in “Favorites”.</string>
     <string name="settings_text4">The map and country borders are shown by Google Maps and country coordinates come from Google Public Data. Country names come from external sources and may differ from official ones.</string>
-    <string name="settings_text5">The app is free, has no ads and needs no sign-up. It does not collect your data: favorites, your own stations and settings stay on your phone.</string>
+    <string name="settings_text5">The app is free, has no ads and needs no sign-up. It does not collect your data: favorites, your own stations, saved songs and settings stay on your phone.</string>
     <string name="settings_textMail">Questions and ideas</string>
     <string name="settings_mail" translatable="false">foxynest.apps@gmail.com</string>
     <string name="settings_mailMessage">Your message</string>
@@ -104,6 +104,23 @@
     <string name="addMyStation_error_name">Enter a name — this is how the station will be shown in the list</string>
     <string name="addMyStation_error_url">The link must start with http:// or https://</string>
     <string name="addMyStation_error_duplicate">A station with this link is already in your list</string>
+
+    <!-- my songs: song titles saved by a long press on the player -->
+    <string name="mySongs_title">My songs</string>
+    <string name="mySongs_hint">Tap a song to copy its title.</string>
+    <string name="mySongs_empty">It\'s empty here for now. When the player shows a song title, press and hold the player: the title will be copied and will appear here.</string>
+    <string name="mySongs_saved">Song copied and saved to “My songs”</string>
+    <string name="mySongs_open">Open</string>
+    <string name="mySongs_copyAll">Copy all</string>
+    <string name="mySongs_allCopied">All songs copied</string>
+    <string name="mySongs_deleteButton">Delete the song</string>
+    <string name="mySongs_deleted">Song deleted</string>
+    <string name="mySongs_undo">Undo</string>
+    <string name="mySongs_error">Couldn\'t save the change. Your phone may be out of free space</string>
+    <!-- date and station: "Dec 24, 2026 · Radio Nova" -->
+    <string name="mySongs_details" translatable="false">%1$s · %2$s</string>
+    <string name="clipboard_error">Couldn\'t copy the text</string>
+    <string name="button_back">Back</string>
 
     <!-- exoplayer -->
     <string name="notification_channel_name">Radio station channel</string>

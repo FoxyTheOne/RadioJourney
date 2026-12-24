@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -79,6 +80,16 @@ class FavouriteListFragment : BaseRadioListFragmentAbstract() {
         view.findViewById<AppCompatImageView>(R.id.image_arrowBack)
             .setOnClickListener(goToHomeRadio)
         textFavouritesEmpty.setOnClickListener(goToHomeRadio)
+
+        // Нота справа в шапке открывает "Мои песни" - песни, сохранённые долгим нажатием на плеер
+        view.findViewById<AppCompatImageView>(R.id.image_headerAction).apply {
+            setImageResource(R.drawable.ic_music_note_circle_24_orange)
+            contentDescription = getString(R.string.mySongs_title)
+            TooltipCompat.setTooltipText(this, contentDescription)
+            setOnClickListener {
+                navigateSafely(FavouriteListFragmentDirections.actionFavouriteListFragmentToMySongsFragment())
+            }
+        }
 
         subscribeOnFlow()
     }

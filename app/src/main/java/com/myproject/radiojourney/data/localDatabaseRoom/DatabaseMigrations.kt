@@ -47,3 +47,18 @@ val MIGRATION_13_14 = Migration(13, 14) { database: SupportSQLiteDatabase ->
         """.trimIndent()
     )
 }
+
+// Версия 15: добавлена таблица сохранённых песен (MySongLocal, "Мои песни"). Остальные таблицы не тронуты:
+// избранное, свои станции и сохранённые списки остаются как были
+val MIGRATION_14_15 = Migration(14, 15) { database: SupportSQLiteDatabase ->
+    database.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `MySongLocal` (
+            `title` TEXT NOT NULL,
+            `stationName` TEXT NOT NULL,
+            `savedAt` INTEGER NOT NULL,
+            PRIMARY KEY(`title`)
+        )
+        """.trimIndent()
+    )
+}

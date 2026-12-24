@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Элемент списка "Мои песни": название песни, под ним дата и станция, справа корзина -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/background"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/linear_mySongDescription"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackground"
+        android:orientation="vertical"
+        android:padding="@dimen/space_beforeOrAfterElement">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/text_mySongTitle"
+            style="@style/login_bottom_orange"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="3"
+            tools:text="Temptations - I Can't Get Next To You" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/text_mySongDetails"
+            style="@style/login_bottom_small"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="24 дек. 2026 г., .977 Oldies" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/image_deleteMySong"
+        android:layout_width="56dp"
+        android:layout_height="match_parent"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/mySongs_deleteButton"
+        android:padding="@dimen/space_beforeOrAfterElement"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_baseline_delete_24_orange" />
+
+</LinearLayout>

@@ -10,6 +10,8 @@ import com.myproject.radiojourney.domain.homeRadioUseCase.HomeRadioUseCase
 import com.myproject.radiojourney.domain.homeRadioUseCase.IHomeRadioUseCase
 import com.myproject.radiojourney.domain.mainRadioUseCase.IMainRadioUseCase
 import com.myproject.radiojourney.domain.mainRadioUseCase.MainRadioUseCase
+import com.myproject.radiojourney.domain.mySongsUseCase.IMySongsUseCase
+import com.myproject.radiojourney.domain.mySongsUseCase.MySongsUseCase
 import com.myproject.radiojourney.domain.myStationsUseCase.IMyStationsUseCase
 import com.myproject.radiojourney.domain.myStationsUseCase.MyStationsUseCase
 import com.myproject.radiojourney.domain.radioListUseCase.IRadioListUseCase
@@ -51,4 +53,7 @@ abstract class DomainModule {
 
     @Binds
     abstract fun bindsMyStationsUseCase(myStationsUseCase: MyStationsUseCase): IMyStationsUseCase
+
+    @Binds
+    abstract fun bindsMySongsUseCase(mySongsUseCase: MySongsUseCase): IMySongsUseCase
 }

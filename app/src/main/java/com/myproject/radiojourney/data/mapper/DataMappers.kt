@@ -3,10 +3,12 @@ package com.myproject.radiojourney.data.mapper
 import com.google.android.gms.maps.model.LatLng
 import com.myproject.radiojourney.data.dataSource.network.entity.RadioStationRemote
 import com.myproject.radiojourney.data.localDatabaseRoom.entity.CountryLocal
+import com.myproject.radiojourney.data.localDatabaseRoom.entity.MySongLocal
 import com.myproject.radiojourney.data.localDatabaseRoom.entity.MyStationLocal
 import com.myproject.radiojourney.data.localDatabaseRoom.entity.RadioStationLocal
 import com.myproject.radiojourney.data.localDatabaseRoom.entity.SavedStationLocal
 import com.myproject.radiojourney.domain.model.Country
+import com.myproject.radiojourney.domain.model.MySong
 import com.myproject.radiojourney.domain.model.RadioStation
 import com.myproject.radiojourney.other.Constants.MY_STATIONS_COUNTRY_CODE
 
@@ -104,3 +106,16 @@ fun RadioStation.toSavedStationLocal(listCountryCode: String, position: Int, sav
         position = position,
         savedAt = savedAt
     )
+
+// Сохранённая песня ("Мои песни")
+fun MySongLocal.toDomain() = MySong(
+    title = title,
+    stationName = stationName,
+    savedAt = savedAt
+)
+
+fun MySong.toLocal() = MySongLocal(
+    title = title,
+    stationName = stationName,
+    savedAt = savedAt
+)

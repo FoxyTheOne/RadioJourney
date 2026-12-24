@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import com.google.android.gms.maps.model.CameraPosition
 import com.myproject.radiojourney.R
+import com.myproject.radiojourney.domain.mySongsUseCase.IMySongsUseCase
 import com.myproject.radiojourney.data.worker.CountryCacheScheduler
 import com.myproject.radiojourney.domain.changeFavouriteUseCase.IChangeFavouriteUseCase
 import com.myproject.radiojourney.domain.firstScreenLoadingUseCase.ILoginScreenUseCase
@@ -59,6 +60,7 @@ class MainViewModel @Inject constructor(
     private val mainRadioInteractor: IMainRadioUseCase,
     private val changeFavouriteInteractor: IChangeFavouriteUseCase,
     private val loginScreenInteractor: ILoginScreenUseCase,
+    private val mySongsInteractor: IMySongsUseCase,
     playlistDownloadStatus: PlaylistDownloadStatus,
     countryCacheScheduler: CountryCacheScheduler
 ) : ViewModel() {
@@ -80,6 +82,11 @@ class MainViewModel @Inject constructor(
     // Название песни у станции в плеере, если станция его присылает (вторая строка нижнего плеера)
     val nowPlaying: StateFlow<MusicServiceConnection.NowPlaying?> =
         musicServiceConnection.nowPlaying
+
+    // Песню скопировали и сохранили в "Мои песни": true - сохранилась, false - база не смогла её записать.
+    // Channel, а не SharedFlow: событие одноразовое, и его ждёт один получатель - MainActivity
+    private val _songSaved = Channel<Boolean>(Channel.CONFLATED)
+    val songSaved: Flow<Boolean> = _songSaved.receiveAsFlow()
 
     // Прогресс загрузки плейлиста (0..100) и ошибка "сервер недоступен" - из сервиса плеера
     val playlistDownloadProgress: StateFlow<Int> = playlistDownloadStatus.progressPercent
@@ -350,6 +357,14 @@ class MainViewModel @Inject constructor(
                     if (it.stationuuid == station.stationuuid) it.copy(isStationInFavourite = isFavourite) else it
                 }
             )
+        }
+    }
+
+    // Сохранить песню в "Мои песни" (долгое нажатие на плеер). Здесь, а не в MySongsViewModel: плеер виден на всех экранах,
+    // а та живёт, только пока открыт её экран
+    fun saveSong(title: String, stationName: String) {
+        viewModelScope.launch {
+            _songSaved.trySend(mySongsInteractor.saveSong(title, stationName))
         }
     }
 

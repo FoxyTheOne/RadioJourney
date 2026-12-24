@@ -1,8 +1,5 @@
 package com.myproject.radiojourney.presentation.content.radioStationList.adapter
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.SpannableString
@@ -12,7 +9,6 @@ import android.text.style.ImageSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
@@ -23,6 +19,7 @@ import androidx.transition.TransitionManager
 import com.myproject.radiojourney.R
 import com.myproject.radiojourney.other.Constants.FAVOURITES_COUNTRY_CODE_SUFFIX
 import com.myproject.radiojourney.other.Constants.MY_STATIONS_COUNTRY_CODE
+import com.myproject.radiojourney.presentation.common.copyToClipboard
 import com.myproject.radiojourney.presentation.common.marqueeDurationMs
 import com.myproject.radiojourney.presentation.common.shortStationName
 import com.myproject.radiojourney.presentation.common.showInOneLine
@@ -50,6 +47,9 @@ class SwipeRadioStationAdapter :
     }
 
     var isClickableRecyclerView = true
+
+    // Название песни скопировано долгим нажатием: (название песни, название станции). MainActivity сохраняет её в "Мои песни"
+    var onSongCopied: ((title: String, stationName: String) -> Unit)? = null
 
     // --- Название песни (вторая строка страницы) ---
     // Станция, у которой открыто место под название песни ("uuid|PL", как MusicServiceConnection.NowPlaying.stationKey).
@@ -151,7 +151,7 @@ class SwipeRadioStationAdapter :
                 }
 
             }
-            // Долгое нажатие - скопировать название песни. На всю страницу, а не только на строку песни:
+            // Долгое нажатие - скопировать и сохранить песню. На всю страницу, а не только на строку песни:
             // строка узкая, в неё трудно попасть, и обычное нажатие на ней перестало бы включать радио
             setOnLongClickListener { copyNowPlaying(this, radioStation) }
         }
@@ -223,26 +223,19 @@ class SwipeRadioStationAdapter :
     }
 
     /**
-     * Долгое нажатие на страницу - скопировать название песни (например, чтобы потом найти песню).
+     * Долгое нажатие на страницу - скопировать название песни и сохранить её в "Мои песни".
      * true - скопировали: для долгого нажатия это значит "обработано", телефон слегка вибрирует, обычный клик не срабатывает.
-     * false - песни сейчас нет: долгое нажатие ничего не копирует
+     * false - песни сейчас нет: долгое нажатие ничего не делает
      */
     private fun copyNowPlaying(page: View, station: RadioStationPresentation): Boolean {
         val title = nowPlayingTitle
         if (station.stationKey() != nowPlayingSlotKey || title.isNullOrEmpty()) return false
 
-        val context = page.context
-        val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return false
-        clipboard.setPrimaryClip(
-            ClipData.newPlainText(
-                context.getString(R.string.player_songTitle),
-                title
-            )
+        // Сообщение "скопирована и сохранена" показывает MainActivity, когда песня записана в базу
+        if (page.context.copyToClipboard(R.string.player_songTitle, title)) onSongCopied?.invoke(
+            title,
+            station.stationName
         )
-        // С Android 13 система сама показывает внизу экрана, что скопировано - наша подсказка была бы второй такой же
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, R.string.player_songCopied, Toast.LENGTH_SHORT).show()
-        }
         return true
     }
 

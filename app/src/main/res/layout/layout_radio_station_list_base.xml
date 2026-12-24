@@ -43,11 +43,15 @@
                 android:padding="@dimen/space_beforeOrAfterElement"
                 tools:text="City or My favourites:" />
 
+            <!-- Место справа уравнивает стрелку "назад", чтобы заголовок стоял по центру. В избранном здесь иконка-нота:
+                             она открывает "Мои песни" (см. FavouriteListFragment), на остальных экранах место пустое -->
             <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/image_headerAction"
                 android:layout_width="48dp"
                 android:layout_height="match_parent"
-                android:paddingTop="@dimen/space_small"
-                android:paddingBottom="@dimen/space_small" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="6dp"
+                android:scaleType="fitCenter" />
         </LinearLayout>
 
         <!-- View только для обычных списков, не My favourites -->

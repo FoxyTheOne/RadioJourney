@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Экран "Мои песни": песни, сохранённые долгим нажатием на плеер. Шапка - как на экране "Мои станции",
+     только справа вместо пустого места - иконка "скопировать все" -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:id="@+id/linear_mySongsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/background_transparent"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/image_arrowBack"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/button_back"
+            android:paddingTop="@dimen/space_small"
+            android:paddingBottom="@dimen/space_small"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_baseline_navigate_before_24_white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/text_mySongs_title"
+            style="@style/login_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="@dimen/space_beforeOrAfterElement"
+            android:text="@string/mySongs_title" />
+
+        <!-- invisible, пока список не загружен или пуст: копировать нечего (см. MySongsFragment.showSongs) -->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/image_copyAllSongs"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mySongs_copyAll"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_baseline_content_copy_24_orange"
+            android:visibility="invisible"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/text_mySongs_hint"
+        style="@style/login_bottom_small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/space_beforeOrAfterElement"
+        android:text="@string/mySongs_hint"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linear_mySongsTitle"
+        tools:visibility="visible" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView_mySongs"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_mySongs_hint"
+        tools:listitem="@layout/layout_my_song_item" />
+
+    <!-- Текст, когда список пуст: заодно объясняет, как сохранить песню -->
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/text_mySongs_empty"
+        style="@style/login_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="@dimen/space_32"
+        android:text="@string/mySongs_empty"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linear_mySongsTitle" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

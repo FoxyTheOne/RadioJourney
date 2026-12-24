@@ -38,7 +38,7 @@ android {
         minSdk 24
         targetSdk 37
         versionCode 13 // внутренний номер для Play, обновлять обязательно
-        versionName "1.0.9"
+        versionName "1.1.0"
         // то, что пользователи видят как «Версия». Обычно так: 1.0.1 — исправления, 1.1 — новые функции.
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
