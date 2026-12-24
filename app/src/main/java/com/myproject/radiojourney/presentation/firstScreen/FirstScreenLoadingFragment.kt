@@ -127,12 +127,16 @@ class FirstScreenLoadingFragment : Fragment() {
 
         infoDialog = InfoDialog(requireContext())
 
-        binding?.buttonLogIn?.setOnClickListener {
+        binding?.buttonLogIn?.setOnClickListener { button ->
             if (!countryListIsNotEmpty) {
                 Log.d(TAG, "При нажатии на кнопку обнаружилось, что список кодов стран пустой")
                 // Показываем диалоговое окно о проблеме с сервером
                 infoDialog.show(R.string.dialogPleaseWait_title2, R.string.dialogPleaseWait_text2)
             } else {
+                // Кнопка срабатывает один раз. При быстром двойном нажатии второе открывало системный запрос поверх окна
+                // с объяснением: после ответа открывалась карта, а окно оставалось висеть над ней, и нажатие в нём
+                // роняло приложение. При новом открытии экрана onViewCreated назначит обработчик снова
+                button.setOnClickListener(null)
                 viewModel.onLoginClicked()
             }
         }

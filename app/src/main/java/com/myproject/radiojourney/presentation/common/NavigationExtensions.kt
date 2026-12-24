@@ -26,13 +26,21 @@ fun NavController.navigateSafely(@IdRes actionId: Int) {
     if (currentDestination?.getAction(actionId) != null) navigate(actionId)
 }
 
-fun Fragment.navigateSafely(directions: NavDirections) = findNavController().navigateSafely(directions)
+// isAdded - фрагмент ещё на экране (прикреплён к Activity). Если экран уже закрыт, переходить неоткуда, а findNavController()
+// уронил бы приложение (IllegalStateException: "Fragment ... not associated with a fragment manager").
+// Так бывает, когда ответ приходит с опозданием - например, из окна, которое пережило свой экран
+fun Fragment.navigateSafely(directions: NavDirections) {
+    if (isAdded) findNavController().navigateSafely(directions)
+}
 
-fun Fragment.navigateSafely(@IdRes actionId: Int) = findNavController().navigateSafely(actionId)
+fun Fragment.navigateSafely(@IdRes actionId: Int) {
+    if (isAdded) findNavController().navigateSafely(actionId)
+}
 
 // Назад на предыдущий экран (как системная кнопка "Назад") - только если текущий экран - этот фрагмент.
 // Экран в графе навигации хранит имя класса своего фрагмента, с ним и сравниваем
 fun Fragment.popBackStackSafely() {
+    if (!isAdded) return
     val navController = findNavController()
     val currentDestination = navController.currentDestination as? FragmentNavigator.Destination
     if (currentDestination?.className == this::class.java.name) navController.popBackStack()
