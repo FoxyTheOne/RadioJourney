@@ -16,6 +16,7 @@ import com.myproject.radiojourney.R
 import com.myproject.radiojourney.databinding.LayoutMySongsBinding
 import com.myproject.radiojourney.domain.model.MySong
 import com.myproject.radiojourney.other.Constants.MESSAGE_WITH_BUTTON_MS
+import com.myproject.radiojourney.presentation.common.bottomMessage
 import com.myproject.radiojourney.presentation.common.collectWhenStarted
 import com.myproject.radiojourney.presentation.common.copyToClipboard
 import com.myproject.radiojourney.presentation.common.popBackStackSafely
@@ -129,7 +130,7 @@ class MySongsFragment : Fragment() {
     // onUndo - что сделать по кнопке "Отменить". null - сообщение без кнопки
     private fun showSnackbar(@StringRes messageId: Int, onUndo: (() -> Unit)? = null) {
         val root = binding?.root ?: return
-        snackbar = Snackbar.make(root, messageId, MESSAGE_WITH_BUTTON_MS).setTextMaxLines(4).apply {
+        snackbar = root.bottomMessage(getString(messageId), MESSAGE_WITH_BUTTON_MS).apply {
             if (onUndo != null) setAction(R.string.mySongs_undo) { onUndo() }
             show()
         }

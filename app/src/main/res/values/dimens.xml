@@ -4,8 +4,8 @@
     <dimen name="space_beforeOrAfterElement">16dp</dimen>
     <dimen name="space_32">32dp</dimen>
 
-    <!-- Отступ сообщения от низа экрана, чтобы оно встало над системным окошком "скопировано" (Android 13+) -->
-    <dimen name="snackbar_aboveClipboardMargin">132dp</dimen>
+    <!-- Отступ сообщения от плеера, чтобы оно встало над системным окошком "скопировано" (Android 13+) -->
+    <dimen name="snackbar_aboveClipboardMargin">76dp</dimen>
 
     <dimen name="button_text">14sp</dimen>
 </resources>

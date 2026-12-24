@@ -27,6 +27,7 @@ import com.myproject.radiojourney.databinding.ActivityMainBinding
 import com.myproject.radiojourney.other.Constants
 import com.myproject.radiojourney.other.Constants.MESSAGE_WITH_BUTTON_MS
 import com.myproject.radiojourney.presentation.common.InfoDialog
+import com.myproject.radiojourney.presentation.common.bottomMessage
 import com.myproject.radiojourney.presentation.common.collectWhenStarted
 import com.myproject.radiojourney.presentation.common.fallbackStationListMessage
 import com.myproject.radiojourney.presentation.common.isInternetAvailable
@@ -314,10 +315,7 @@ class MainActivity : AppCompatActivity() {
             val message =
                 fallbackStationListMessage(list.savedAt, list.isOnlyPopular, list.stations.size)
                     ?: return@collectWhenStarted
-            binding?.let {
-                Snackbar.make(it.rootLayout.rootView, message, Snackbar.LENGTH_LONG)
-                    .setTextMaxLines(4).show()
-            }
+            binding?.let { it.rootLayout.bottomMessage(message, Snackbar.LENGTH_LONG).show() }
         }
 
         collectWhenStarted(mainViewModel.serverIsDown) { reason ->
@@ -394,7 +392,7 @@ class MainActivity : AppCompatActivity() {
         collectWhenStarted(mainViewModel.errorMessages) { messageRes ->
             Log.d(TAG, "Error: ${getString(messageRes)}")
             binding?.let { nonNullBinding ->
-                Snackbar.make(nonNullBinding.rootLayout.rootView, messageRes, Snackbar.LENGTH_LONG)
+                nonNullBinding.rootLayout.bottomMessage(getString(messageRes), Snackbar.LENGTH_LONG)
                     .show()
             }
             mainViewModel.hideProgressAndSetClickable()
@@ -436,10 +434,9 @@ class MainActivity : AppCompatActivity() {
     private fun showSongSavedMessage(isSaved: Boolean) {
         val rootLayout = binding?.rootLayout ?: return
         val message = if (isSaved) R.string.mySongs_saved else R.string.mySongs_error
-        val snackbar =
-            Snackbar.make(rootLayout.rootView, message, MESSAGE_WITH_BUTTON_MS).setTextMaxLines(4)
+        val snackbar = rootLayout.bottomMessage(getString(message), MESSAGE_WITH_BUTTON_MS)
         // С Android 13 после копирования система показывает внизу слева своё окошко со скопированным текстом, и оно
-        // закрывало бы половину нашего сообщения. Поэтому поднимаем сообщение над ним
+        // закрывало бы половину нашего сообщения. Поэтому поднимаем сообщение ещё выше, над ним
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             snackbar.view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin =
