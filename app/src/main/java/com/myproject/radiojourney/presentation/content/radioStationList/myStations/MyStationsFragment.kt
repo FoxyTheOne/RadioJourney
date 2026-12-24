@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -40,6 +41,9 @@ class MyStationsFragment : Fragment() {
 
     // ViewModel плеера привязана к Activity: после правки или удаления станции плейлист в плеере нужно перечитать
     private val mainViewModel by activityViewModels<MainViewModel>()
+
+    // Окно "Удалить станцию?" (см. confirmDelete). Храним, чтобы закрыть его вместе с экраном (onDestroyView)
+    private var deleteDialog: AlertDialog? = null
 
     private val myStationAdapter = MyStationAdapter(
         onStationClicked = { station -> openHomeRadioAndPlay(station) },
@@ -99,7 +103,7 @@ class MyStationsFragment : Fragment() {
     // Удаление - действие необратимое, поэтому переспрашиваем. В тексте показываем название станции,
     // чтобы было видно, какую именно удаляем (кнопок удаления в списке много)
     private fun confirmDelete(station: RadioStationPresentation) {
-        requireContext().showConfirmDialog(
+        deleteDialog = requireContext().showConfirmDialog(
             R.string.myStations_delete_title,
             message = getString(R.string.myStations_delete_text, station.stationName),
             confirmId = R.string.myStations_delete_confirm
@@ -139,6 +143,10 @@ class MyStationsFragment : Fragment() {
 
     // VIEW BINDING -> 3. onDestroyView()
     override fun onDestroyView() {
+        // Окно удаления закрываем вместе с экраном. Если почти одновременно нажать корзину и "назад", окно оставалось
+        // висеть над картой: кнопка "Удалить" в нём станцию не удаляла, а иногда и роняла приложение - экрана уже нет
+        deleteDialog?.dismiss()
+        deleteDialog = null
         // Адаптер держит ссылку на view элементов списка - отвязываем его вместе с экраном
         binding?.recyclerViewMyStations?.adapter = null
         super.onDestroyView()

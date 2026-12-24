@@ -33,6 +33,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,8 +65,10 @@ class MusicService : MediaLibraryService() {
     @Inject
     lateinit var mainRadioStationRepository: IMainRadioStationRepository
 
-    // Create a coroutine scope to avoid using main thread for our tasks
-    private val serviceJob = Job()
+    // Create a coroutine scope to avoid using main thread for our tasks.
+    // SupervisorJob, а не Job: с обычным Job ошибка в одной корутине отменяет весь serviceScope, и сервис до перезапуска
+    // не смог бы загрузить ни один плейлист. С SupervisorJob падает только та корутина, в которой случилась ошибка
+    private val serviceJob = SupervisorJob()
 
     // Непойманное исключение в корутине сервиса (например, некорректный ответ сервера при загрузке плейлиста)
     // раньше роняло всё приложение. Теперь записываем его в лог, а плеер продолжает работать с текущим плейлистом
