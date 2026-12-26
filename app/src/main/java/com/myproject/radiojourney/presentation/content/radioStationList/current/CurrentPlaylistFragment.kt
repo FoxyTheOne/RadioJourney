@@ -18,13 +18,14 @@ import com.myproject.radiojourney.presentation.common.navigateSafely
 import com.myproject.radiojourney.presentation.common.popBackStackSafely
 import com.myproject.radiojourney.presentation.content.radioStationList.adapter.ListRadioStationAdapter
 import com.myproject.radiojourney.presentation.content.radioStationList.base.BaseRadioListFragmentAbstract
+import com.myproject.radiojourney.presentation.content.radioStationList.base.StationSearch
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Экран "Текущий плейлист": станции, которые сейчас загружены в плеер (открывается кликом по названию станции внизу экрана).
  *
  * Список никуда не ходит за данными: он берёт готовый плейлист у MainViewModel. Играющая станция подсвечена,
- * и список сразу открывается на ней
+ * и список сразу открывается на ней. Лупа в заголовке ищет станцию по названию (StationSearch)
  */
 @AndroidEntryPoint
 class CurrentPlaylistFragment : BaseRadioListFragmentAbstract() {
@@ -35,6 +36,9 @@ class CurrentPlaylistFragment : BaseRadioListFragmentAbstract() {
     private lateinit var infoDialog: InfoDialog
     private lateinit var recyclerViewRadioStationList: RecyclerView
     private val radioListAdapter = ListRadioStationAdapter()
+
+    // null - плейлист пуст, искать не в чем
+    private var stationSearch: StationSearch? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -63,7 +67,17 @@ class CurrentPlaylistFragment : BaseRadioListFragmentAbstract() {
                 )
             }
             recyclerViewRadioStationList.adapter = radioListAdapter
-            radioListAdapter.submitRadioStationList(radioStationPlaylist) {
+            val search = StationSearch(
+                rootView = view,
+                window = requireActivity().window,
+                adapter = radioListAdapter,
+                viewLifecycleOwner = viewLifecycleOwner,
+                backPressedDispatcher = requireActivity().onBackPressedDispatcher,
+                // Поиск закрыли - возвращаемся к играющей станции. Берём её заново: пока искали, она могла смениться
+                onClosed = { scrollToStation(radioListAdapter.indexOf(mainViewModel.curPlayingSong.value?.mediaId)) }
+            )
+            stationSearch = search
+            search.setStations(radioStationPlaylist) {
                 // Список открывается на играющей станции (она подсвечена)
                 radioListAdapter.setCurrentStation(currentStationUuid)
                 scrollToStation(radioListAdapter.indexOf(currentStationUuid))
@@ -80,9 +94,11 @@ class CurrentPlaylistFragment : BaseRadioListFragmentAbstract() {
             }
         }
 
-        // Назад на карту - так же, как системная кнопка "Назад" (см. комментарий в app_navigation.xml)
-        view.findViewById<AppCompatImageView>(R.id.image_arrowBack)
-            .setOnClickListener { popBackStackSafely() }
+        // Назад на карту - так же, как системная кнопка "Назад" (см. комментарий в app_navigation.xml).
+        // Если открыт поиск, сначала закрываем его
+        view.findViewById<AppCompatImageView>(R.id.image_arrowBack).setOnClickListener {
+            if (stationSearch?.isOpen == true) stationSearch?.close() else popBackStackSafely()
+        }
     }
 
     // Прокручиваем список так, чтобы играющая станция была примерно на трети высоты экрана
@@ -98,6 +114,7 @@ class CurrentPlaylistFragment : BaseRadioListFragmentAbstract() {
 
     override fun onDestroyView() {
         infoDialog.dismiss() // Открытый диалог закрываем вместе с экраном, иначе WindowLeaked
+        stationSearch = null // Хранит view этого экрана, а их уже нет
         super.onDestroyView()
     }
 }

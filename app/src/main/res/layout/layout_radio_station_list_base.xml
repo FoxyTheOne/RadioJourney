@@ -33,18 +33,46 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_baseline_navigate_before_24_white" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/text_myFavorites_title"
-                style="@style/login_title"
+            <!-- Заголовок и поле поиска лежат друг на друге: открыт поиск - заголовок невидим (но держит высоту шапки) -->
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:padding="@dimen/space_beforeOrAfterElement"
-                tools:text="City or My favourites:" />
+                android:layout_weight="1">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/text_myFavorites_title"
+                    style="@style/login_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="@dimen/space_beforeOrAfterElement"
+                    tools:text="City or My favourites:" />
+
+                <!-- Поиск станции по названию (см. StationSearch). textFilter - подсказка клавиатуре, что текст отбирает
+                         строки списка: она не подставляет и не исправляет слова.
+                         flagNoExtractUi - чтобы в горизонтальном положении клавиатура не закрывала весь экран своим полем -->
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/edit_stationSearch"
+                    style="@style/login_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:gravity="center_vertical"
+                    android:hint="@string/stationSearch_hint"
+                    android:imeOptions="actionSearch|flagNoExtractUi"
+                    android:importantForAutofill="no"
+                    android:inputType="text|textFilter"
+                    android:paddingStart="@dimen/space_small"
+                    android:paddingEnd="@dimen/space_small"
+                    android:textColorHint="@color/white_transparent_60"
+                    android:textSize="18sp"
+                    android:theme="@style/ThemeOverlay.StationSearch"
+                    android:visibility="gone" />
+            </FrameLayout>
 
             <!-- Место справа уравнивает стрелку "назад", чтобы заголовок стоял по центру. В избранном здесь иконка-нота:
-                             она открывает "Мои песни" (см. FavouriteListFragment), на остальных экранах место пустое -->
+                 она открывает "Мои песни" (см. FavouriteListFragment), в списке страны и в текущем плейлисте - лупа
+                 (см. StationSearch) -->
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/image_headerAction"
                 android:layout_width="48dp"
@@ -123,6 +151,19 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/linear_radioStationsTitle" />
+
+        <!-- View если поиск ничего не нашёл (см. StationSearch) -->
+        <TextView
+            android:id="@+id/text_stationSearchEmpty"
+            style="@style/login_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/space_beforeOrAfterElement"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/linear_radioStationsTitle"
+            tools:text="@string/stationSearch_nothingFound" />
 
         <!-- layout для ProgressBar -->
         <FrameLayout

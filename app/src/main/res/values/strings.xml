@@ -57,6 +57,13 @@
     <string name="radioStationList_title_download">Tap here to download and play this radio station list</string>
     <string name="radioStationList_count">Radio station click count: </string>
     <string name="radioStationList_empty">It\'s empty here. Something went wrong.</string>
+    <!-- Search in the station list (StationSearch) -->
+    <string name="stationSearch_open">Find a station</string>
+    <string name="stationSearch_hint">Station name</string>
+    <string name="stationSearch_clear">Clear</string>
+    <string name="stationSearch_close">Close search</string>
+    <string name="stationSearch_nothingFound">Nothing found</string>
+    <string name="stationSearch_nothingFoundInCountry">Nothing found. The search covers only the stations in this list — up to %1$d of the most popular ones in the country.</string>
 
     <string name="downloading_playlist">Downloading playlist</string>
     <string name="downloading_radio_station">Connecting to the radio station</string>

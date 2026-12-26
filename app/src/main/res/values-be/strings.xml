@@ -50,6 +50,13 @@
     <string name="radioStationList_title_download">Націсніце тут, каб загрузіць і ўключыць гэты спіс радыёстанцый</string>
     <string name="radioStationList_count">Лічыльнік націсканняў: </string>
     <string name="radioStationList_empty">Тут пуста. Нешта пайшло не так.</string>
+    <!-- Пошук па спісе станцый (StationSearch) -->
+    <string name="stationSearch_open">Знайсці станцыю</string>
+    <string name="stationSearch_hint">Назва станцыі</string>
+    <string name="stationSearch_clear">Ачысціць</string>
+    <string name="stationSearch_close">Закрыць пошук</string>
+    <string name="stationSearch_nothingFound">Нічога не знайшлося</string>
+    <string name="stationSearch_nothingFoundInCountry">Нічога не знайшлося. Пошук ідзе толькі па станцыях гэтага спіса: у ім да %1$d самых папулярных станцый краіны.</string>
 
     <string name="downloading_playlist">Загрузка плэйліста</string>
     <string name="downloading_radio_station">Падключэнне да радыёстанцыі</string>

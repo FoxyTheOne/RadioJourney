@@ -49,6 +49,13 @@
     <string name="radioStationList_title_download">Нажмите здесь, чтобы загрузить и включить этот список радиостанций</string>
     <string name="radioStationList_count">Счётчик нажатий: </string>
     <string name="radioStationList_empty">Здесь пусто. Что-то пошло не так.</string>
+    <!-- Поиск по списку станций (StationSearch) -->
+    <string name="stationSearch_open">Найти станцию</string>
+    <string name="stationSearch_hint">Название станции</string>
+    <string name="stationSearch_clear">Очистить</string>
+    <string name="stationSearch_close">Закрыть поиск</string>
+    <string name="stationSearch_nothingFound">Ничего не нашлось</string>
+    <string name="stationSearch_nothingFoundInCountry">Ничего не нашлось. Поиск идёт только по станциям этого списка: в нём до %1$d самых популярных станций страны.</string>
 
     <string name="downloading_playlist">Загрузка плейлиста</string>
     <string name="downloading_radio_station">Подключение к радиостанции</string>

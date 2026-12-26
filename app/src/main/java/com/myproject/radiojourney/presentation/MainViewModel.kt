@@ -8,12 +8,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import com.google.android.gms.maps.model.CameraPosition
 import com.myproject.radiojourney.R
-import com.myproject.radiojourney.domain.mySongsUseCase.IMySongsUseCase
 import com.myproject.radiojourney.data.worker.CountryCacheScheduler
 import com.myproject.radiojourney.domain.changeFavouriteUseCase.IChangeFavouriteUseCase
 import com.myproject.radiojourney.domain.firstScreenLoadingUseCase.ILoginScreenUseCase
 import com.myproject.radiojourney.domain.mainRadioUseCase.IMainRadioUseCase
 import com.myproject.radiojourney.domain.model.RadioStationList
+import com.myproject.radiojourney.domain.mySongsUseCase.IMySongsUseCase
 import com.myproject.radiojourney.other.Constants.ADD_SONGS
 import com.myproject.radiojourney.other.Constants.CANCEL_PLAYLIST_DOWNLOAD
 import com.myproject.radiojourney.other.Constants.COUNTRY_CODE_ID
@@ -207,19 +207,26 @@ class MainViewModel @Inject constructor(
         val playbackState = playbackState.value
         val isPrepared = playbackState?.isPrepared ?: false
 
+        // Станция та же, но выбрана из другого плейлиста: в плеере она из избранного, а выбрали её в списке страны (или наоборот)
+        val isCurCountryCodeFAV =
+            curPlayingSong.value?.mediaMetadata?.subtitle.toString().endsWith("_FAV", true)
+        val isFromOtherPlaylist =
+            isCurCountryCodeFAV != mediaItem.countryCode.endsWith("_FAV", true)
+        // ...и стоит на паузе. Просто продолжить её нельзя: заиграл бы старый плейлист, а когда загрузился бы новый,
+        // MainActivity не узнала бы, какую станцию в нём просили, и включила бы самую популярную.
+        // Поэтому такую станцию включаем заново, как другую (ветка else). Кнопки play это не касается (toggle = true)
+        val isPausedInOtherPlaylist =
+            isFromOtherPlaylist && playbackState?.isPlaying == false && !toggle
+
         // if we want to play the same song (pause and play it again)
-        if (playbackState != null && isPrepared && mediaItem.stationuuid == curPlayingSong.value?.mediaId) {
+        if (playbackState != null && isPrepared && mediaItem.stationuuid == curPlayingSong.value?.mediaId && !isPausedInOtherPlaylist) {
             Log.d(TAG, "Включаем/выключаем ту же самую станцию ${mediaItem.stationName}")
 
             when {
                 playbackState.isPlaying -> {
                     // Станция одна и та же, но одна из них из избранного, а другая нет (разные плейлисты) - включаем её заново,
                     // иначе в уведомлении и в плейере окажутся разные плейлисты
-                    val isCurCountryCodeFAV =
-                        curPlayingSong.value?.mediaMetadata?.subtitle.toString()
-                            .endsWith("_FAV", true)
-                    val isToggleCountryCodeFAV = mediaItem.countryCode.endsWith("_FAV", true)
-                    if (isCurCountryCodeFAV != isToggleCountryCodeFAV) {
+                    if (isFromOtherPlaylist) {
                         Log.d(
                             TAG,
                             "Станция одна и та же, но одна из них не из избранного: ${mediaItem.stationName}, ${mediaItem.countryCode}"

@@ -19,6 +19,7 @@ import com.myproject.radiojourney.presentation.common.navigateSafely
 import com.myproject.radiojourney.presentation.common.popBackStackSafely
 import com.myproject.radiojourney.presentation.content.radioStationList.adapter.ListRadioStationAdapter
 import com.myproject.radiojourney.presentation.content.radioStationList.base.BaseRadioListFragmentAbstract
+import com.myproject.radiojourney.presentation.content.radioStationList.base.StationSearch
 import com.myproject.radiojourney.presentation.model.RadioStationPresentation
 import com.myproject.radiojourney.utils.extension.startStationIndex
 import dagger.hilt.android.AndroidEntryPoint
@@ -27,6 +28,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * Экран со списком станций одной страны (открывается с карты).
  *
  * Пока плейлист этой страны не загружен в плеер, станции выбрать нельзя: вверху надпись "скачать и включить".
+ * Исключение - открытый поиск (лупа в заголовке, см. StationSearch): найденную станцию можно нажать сразу,
+ * плейлист загрузится, и включится именно она.
  * Если сервер недоступен, а список этой страны уже скачивали раньше, показывается сохранённый - с сообщением,
  * когда он был сохранён (см. RadioStationList)
  */
@@ -43,7 +46,11 @@ class RadioListFragment : BaseRadioListFragmentAbstract() {
     private lateinit var textRadioListSecondTitleDownload: AppCompatTextView
     private lateinit var textRadioStationsEmpty: TextView
     private lateinit var recyclerViewRadioStationList: RecyclerView
+    private lateinit var stationSearch: StationSearch
     private val listRadioStationAdapter = ListRadioStationAdapter()
+
+    // Скачанные станции страны (весь список, даже если поиск показывает только часть). Пусто - ещё не загружены
+    private var radioStations: List<RadioStationPresentation> = emptyList()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -65,13 +72,26 @@ class RadioListFragment : BaseRadioListFragmentAbstract() {
 
         recyclerViewRadioStationList.adapter = listRadioStationAdapter
         listRadioStationAdapter.setItemClickListener { radioStation ->
+            // Станцию нашли поиском, а плейлист страны ещё не в плеере - загружаем его, как кнопка "скачать и включить"
+            if (!isPlaylistInPlayer()) mainViewModel.fetchSongs(radioStation.countryCode)
             // Открываем по клику другой фрагмент, передаём туда нашу радиостанцию
             openHomeRadio(radioStation)
         }
 
-        // Назад на карту - так же, как системная кнопка "Назад" (см. комментарий в app_navigation.xml)
-        view.findViewById<AppCompatImageView>(R.id.image_arrowBack)
-            .setOnClickListener { popBackStackSafely() }
+        stationSearch = StationSearch(
+            rootView = view,
+            window = requireActivity().window,
+            adapter = listRadioStationAdapter,
+            viewLifecycleOwner = viewLifecycleOwner,
+            backPressedDispatcher = requireActivity().onBackPressedDispatcher,
+            onOpenChanged = { changeTextSelectOrDownload() }
+        )
+
+        // Назад на карту - так же, как системная кнопка "Назад" (см. комментарий в app_navigation.xml).
+        // Если открыт поиск, сначала закрываем его
+        view.findViewById<AppCompatImageView>(R.id.image_arrowBack).setOnClickListener {
+            if (stationSearch.isOpen) stationSearch.close() else popBackStackSafely()
+        }
 
         subscribeOnFlow()
     }
@@ -100,6 +120,7 @@ class RadioListFragment : BaseRadioListFragmentAbstract() {
                 }
             }
 
+            radioStations = radioStationList
             if (radioStationList.isEmpty()) {
                 textRadioStationsEmpty.isVisible = true
                 textRadioListSecondTitleSelect.isVisible = false
@@ -108,8 +129,8 @@ class RadioListFragment : BaseRadioListFragmentAbstract() {
             }
 
             textRadioStationsEmpty.isVisible = false
-            listRadioStationAdapter.radioStationList = radioStationList
-            changeTextSelectOrDownload(radioStationList)
+            stationSearch.setStations(radioStationList)
+            changeTextSelectOrDownload()
 
             textRadioListSecondTitleDownload.setOnClickListener {
                 // Иногда после скачивания нового плейлиста экзоплейер не обновляется. Поэтому перед тем, как включить первую станцию нового плейлиста, укажем явно, что его нужно скачать
@@ -121,15 +142,21 @@ class RadioListFragment : BaseRadioListFragmentAbstract() {
         }
     }
 
-    // Если у нас играет другой плейлист, нужно показать надпись "скачать". Если же этот плейлист уже скачан - "выберите радиостанцию"
-    private fun changeTextSelectOrDownload(radioStationList: List<RadioStationPresentation>) {
-        val countryCodeInPlayer = mainViewModel.currentPlaylistStations.firstOrNull()?.countryCode
-        val isPlaylistInPlayer = radioStationList[0].countryCode == countryCodeInPlayer
+    // Плейлист этой страны уже загружен в плеер
+    private fun isPlaylistInPlayer(): Boolean =
+        radioStations.firstOrNull()?.countryCode == mainViewModel.currentPlaylistStations.firstOrNull()?.countryCode
 
-        textRadioListSecondTitleSelect.isVisible = isPlaylistInPlayer
+    // Если у нас играет другой плейлист, нужно показать надпись "скачать". Если же этот плейлист уже скачан - "выберите радиостанцию".
+    // Когда открыт поиск, обе надписи прячем: место на экране нужнее найденным станциям, и нажимать можно на любую из них
+    private fun changeTextSelectOrDownload() {
+        if (radioStations.isEmpty()) return // ещё загружаются: пока висит надпись "запрашиваем у сервера"
+        val isPlaylistInPlayer = isPlaylistInPlayer()
+        val isSearchOpen = stationSearch.isOpen
+
+        textRadioListSecondTitleSelect.isVisible = isPlaylistInPlayer && !isSearchOpen
         textRadioListSecondTitleSelect.text = getString(R.string.radioStationList_title_select)
-        textRadioListSecondTitleDownload.isVisible = !isPlaylistInPlayer
-        listRadioStationAdapter.isClickableRecyclerView = isPlaylistInPlayer
+        textRadioListSecondTitleDownload.isVisible = !isPlaylistInPlayer && !isSearchOpen
+        listRadioStationAdapter.isClickableRecyclerView = isPlaylistInPlayer || isSearchOpen
     }
 
     private fun openHomeRadio(radioStation: RadioStationPresentation) {
