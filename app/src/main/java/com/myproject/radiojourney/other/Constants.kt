@@ -29,10 +29,15 @@ object Constants {
     const val DEFAULT_COUNTRY_CODE = "AQ"
 
     // Служебные "коды страны" плейлистов, которых нет на карте:
-    // FAV - избранное (к коду страны станции добавляется суффикс _FAV), MY - свои станции пользователя
+    // FAV - избранное (к коду страны станции добавляется суффикс _FAV), MY_STATIONS - свои станции пользователя.
+    // Код должен быть длиннее двух букв, чтобы не совпасть с настоящей страной: раньше у своих станций был код "MY",
+    // а это Малайзия, и вместо её станций приложение искало станции пользователя
     const val FAVOURITES_COUNTRY_CODE = "FAV"
     const val FAVOURITES_COUNTRY_CODE_SUFFIX = "_FAV"
-    const val MY_STATIONS_COUNTRY_CODE = "MY"
+    const val MY_STATIONS_COUNTRY_CODE = "MY_STATIONS"
+
+    // Прежний код своих станций. У тех, кто обновил приложение, он мог остаться записанным как последний плейлист (см. MusicService)
+    const val OLD_MY_STATIONS_COUNTRY_CODE = "MY"
     const val MEDIA_ROOT_ID = "root_id"
     const val NETWORK_ERROR = "NETWORK_ERROR"
 

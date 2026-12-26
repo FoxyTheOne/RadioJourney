@@ -18,12 +18,14 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.myproject.radiojourney.R
 import com.myproject.radiojourney.domain.iRepository.IMainRadioStationRepository
+import com.myproject.radiojourney.domain.iRepository.IMyStationRepository
 import com.myproject.radiojourney.other.Constants.DEFAULT_COUNTRY_CODE
 import com.myproject.radiojourney.other.Constants.FAVOURITES_COUNTRY_CODE_SUFFIX
 import com.myproject.radiojourney.other.Constants.MEDIA_ROOT_ID
 import com.myproject.radiojourney.other.Constants.MY_STATIONS_COUNTRY_CODE
 import com.myproject.radiojourney.other.Constants.NOTIFICATION_CHANNEL_ID
 import com.myproject.radiojourney.other.Constants.NOTIFICATION_ID
+import com.myproject.radiojourney.other.Constants.OLD_MY_STATIONS_COUNTRY_CODE
 import com.myproject.radiojourney.other.Constants.PAUSED_NOTIFICATION_TIMEOUT
 import com.myproject.radiojourney.utils.exoplayer.callback.MusicLibrarySessionCallback
 import com.myproject.radiojourney.utils.exoplayer.callback.MusicPlayerEventListener
@@ -64,6 +66,9 @@ class MusicService : MediaLibraryService() {
 
     @Inject
     lateinit var mainRadioStationRepository: IMainRadioStationRepository
+
+    @Inject
+    lateinit var myStationRepository: IMyStationRepository
 
     // Create a coroutine scope to avoid using main thread for our tasks.
     // SupervisorJob, а не Job: с обычным Job ошибка в одной корутине отменяет весь serviceScope, и сервис до перезапуска
@@ -122,6 +127,17 @@ class MusicService : MediaLibraryService() {
         private const val TAG = "MusicService"
     }
 
+    // Какой плейлист слушали в прошлый раз.
+    // Раньше у своих станций был тот же код, что у Малайзии ("MY"). Если записан он, смотрим на последнюю станцию:
+    // её адрес есть среди своих станций - значит, слушали их, нет - Малайзию
+    private suspend fun getLastPlayedCountryCode(): String {
+        val countryCode = mainRadioStationRepository.getLastUsedRadioStationCountryCode()
+        if (countryCode != OLD_MY_STATIONS_COUNTRY_CODE) return countryCode
+        val lastStationUrl = mainRadioStationRepository.getLastUsedRadioStationUrl()
+        val isMyStation = myStationRepository.findStationUuidByUrl(lastStationUrl) != null
+        return if (isMyStation) MY_STATIONS_COUNTRY_CODE else countryCode
+    }
+
     override fun onCreate() {
         super.onCreate()
 
@@ -129,16 +145,14 @@ class MusicService : MediaLibraryService() {
         // Ошибки загрузки обрабатывает RadioPlaylistSource, а непредвиденные исключения - serviceExceptionHandler
         // (раньше здесь были catch SocketTimeoutException / IOException, которые не могли сработать)
         serviceScope.launch {
-            val lastPlayedCountryCode =
-                mainRadioStationRepository.getLastUsedRadioStationCountryCode()
+            val lastPlayedCountryCode = getLastPlayedCountryCode()
             Log.d(TAG, "Узнаём последний используемый код страны - $lastPlayedCountryCode")
 
             when {
                 lastPlayedCountryCode.endsWith(FAVOURITES_COUNTRY_CODE_SUFFIX, true) ->
                     radioPlaylistSource.fetchFavouriteMediaData()
 
-                // "MY" - это не страна, а плейлист своих станций. Без этой ветки при следующем запуске
-                // приложение приняло бы код за Малайзию и включило бы её станции вместо добавленных пользователем
+                // Это не страна, а плейлист своих станций: он в базе, на сервере искать нечего
                 lastPlayedCountryCode == MY_STATIONS_COUNTRY_CODE -> {
                     radioPlaylistSource.fetchMyStationsMediaData()
                     // Пользователь удалил все свои станции - плейлист оказался бы пустым, и плеер внизу экрана

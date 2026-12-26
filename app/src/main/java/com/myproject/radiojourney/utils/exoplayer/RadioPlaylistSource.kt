@@ -181,7 +181,7 @@ class RadioPlaylistSource @Inject constructor(
 
     // Вторая строка уведомления: страна, "Избранное: страна" или "Мои радиостанции"
     private fun notificationCountryText(countryCode: String): String {
-        // У своих станций страны нет, а Locale("", "MY").displayName вернул бы "Малайзия" - поэтому отдельная ветка
+        // У своих станций страны нет, поэтому вместо неё - название списка
         if (countryCode == MY_STATIONS_COUNTRY_CODE) return context.getString(R.string.myStations_title)
 
         val isFavourite = countryCode.endsWith(FAVOURITES_COUNTRY_CODE_SUFFIX)

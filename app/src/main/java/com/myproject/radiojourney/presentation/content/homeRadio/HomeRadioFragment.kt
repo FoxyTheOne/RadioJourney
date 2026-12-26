@@ -41,6 +41,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.myproject.radiojourney.R
 import com.myproject.radiojourney.databinding.LayoutHomeRadioBinding
+import com.myproject.radiojourney.other.Constants.FAVOURITES_COUNTRY_CODE_SUFFIX
 import com.myproject.radiojourney.other.Constants.MAX_STATIONS_COUNT
 import com.myproject.radiojourney.other.Constants.MY_STATIONS_COUNTRY_CODE
 import com.myproject.radiojourney.presentation.MainViewModel
@@ -300,7 +301,12 @@ class HomeRadioFragment : Fragment(), OnMapReadyCallback {
 
             // 2. Получаем радиостанцию из списка на предыдущей странице, если перешли сюда из списка избранных радиостанций
             arguments?.parcelable<RadioStationPresentation>("favourite_station")
-                ?.let { radioStationFavourite ->
+                ?.let { station ->
+                    // В списке избранного у станции обычный код страны ("PL"), а в плеере у избранного он с суффиксом ("PL_FAV").
+                    // Добавляем суффикс: этот код запоминается как последний плейлист, и без суффикса при следующем запуске
+                    // открылась бы вся эта страна, а не избранное
+                    val radioStationFavourite =
+                        station.copy(countryCode = station.countryCode + FAVOURITES_COUNTRY_CODE_SUFFIX)
                     Log.d(TAG, "!! PLAYLIST_UPDATE: Передан аргумент с ключом favourite_station")
                     Log.d(
                         "UI_DEBUG",

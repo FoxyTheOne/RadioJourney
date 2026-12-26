@@ -113,7 +113,7 @@ class SwipeRadioStationAdapter :
             val isFavouritePlaylist =
                 radioStation.countryCode.endsWith(FAVOURITES_COUNTRY_CODE_SUFFIX)
             // Короткое имя: у длинных названий отрезаем слоган и список жанров (см. shortStationName).
-            // У своих станций страны нет, поэтому показываем одно название: код "MY" пользователю ничего не скажет
+            // У своих станций страны нет, поэтому показываем одно название: служебный код пользователю ничего не скажет
             val name = shortStationName(radioStation.stationName)
             val text = if (radioStation.countryCode == MY_STATIONS_COUNTRY_CODE) {
                 name

@@ -20,12 +20,14 @@ class UserAgentInterceptor(context: Context) : Interceptor {
         private const val USER_AGENT = "User-Agent"
     }
 
-    private val userAgent: String = "${getApplicationName(context)}/" +
+    // filter: в заголовке запроса допустимы только латинские буквы, цифры и знаки. У некоторых телефонов в названии модели
+    // есть, например, иероглифы - OkHttp на таком заголовке бросает исключение, и приложение падало бы при первом же запросе
+    private val userAgent: String = ("${getApplicationName(context)}/" +
             "${BuildConfig.VERSION_NAME} " +
             "(${context.packageName}; " +
             "build:${BuildConfig.VERSION_CODE} " +
             "Android SDK ${Build.VERSION.SDK_INT}) " +
-            getDeviceName()
+            getDeviceName()).filter { it in ' '..'~' }
 
     private fun getApplicationName(context: Context): String? {
         val applicationInfo = context.applicationInfo
