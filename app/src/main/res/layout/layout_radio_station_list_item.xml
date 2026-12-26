@@ -1,21 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!-- Строка станции в списке страны и в текущем плейлисте. Отступы сверху и снизу одинаковые, чтобы у подсвеченной
+     (играющей) станции текст стоял посередине подсветки. Недостающие 8dp над первой станцией добавляет
+     сам список, см. ListRadioStationAdapter -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/background"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_small"
+    android:paddingBottom="@dimen/space_small">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/text_radioStationName"
-        android:ellipsize="end"
-        android:maxLines="2"
         style="@style/login_bottom_orange"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
         android:paddingStart="@dimen/space_beforeOrAfterElement"
-        android:paddingTop="@dimen/space_beforeOrAfterElement"
         android:paddingEnd="@dimen/space_beforeOrAfterElement"
         tools:text="Radio station name" />
 
@@ -44,5 +46,19 @@
             tools:text="2" />
 
     </LinearLayout>
+
+    <!-- Ссылка на поток: видна только у своих станций, вместо числа прослушиваний (как на экране "Мои станции") -->
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/text_radioStationUrl"
+        style="@style/login_bottom_small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="middle"
+        android:maxLines="1"
+        android:paddingStart="@dimen/space_beforeOrAfterElement"
+        android:paddingEnd="@dimen/space_beforeOrAfterElement"
+        android:visibility="gone"
+        tools:text="https://example.com/stream.mp3"
+        tools:visibility="visible" />
 
 </LinearLayout>
