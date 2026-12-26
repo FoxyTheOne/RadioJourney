@@ -621,6 +621,7 @@ class HomeRadioFragment : Fragment(), OnMapReadyCallback {
     // Когда она сюда залетит, мы сможем к ней обратиться и сказать, что она будет равна нашей переменной класса
     // !!! This method passes a GoogleMap instance to you, which you can then use to perform various operations on the map.
     override fun onMapReady(map: GoogleMap) {
+        if (view == null) return // карта загрузилась, когда экран уже закрыт
         this.mMap = map
         isMapReady = true
 

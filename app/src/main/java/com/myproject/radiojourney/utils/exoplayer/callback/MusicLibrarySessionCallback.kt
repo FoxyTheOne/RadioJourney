@@ -97,7 +97,10 @@ class MusicLibrarySessionCallback(
     }
 
     // Состояние загрузки плейлиста по команде ADD_SONGS и ожидающие её действия (общий класс, см. ReadinessState)
-    private val readiness = ReadinessState()
+    // Начинаем с "готово": пока экран ничего не просил скачать, ждать нечего. С состоянием по умолчанию (STATE_CREATED)
+    // выбор станции, которой нет в плейлисте, ждал бы загрузку, которую никто не начинал, и плеер переставал бы
+    // включать любые станции - команды выполняются по очереди, и все следующие ждали бы эту
+    private val readiness = ReadinessState().apply { state = STATE_INITIALIZED }
 
     // Разрешаем подключившимся (экрану приложения, уведомлению) наши команды
     override fun onConnect(
@@ -140,7 +143,8 @@ class MusicLibrarySessionCallback(
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
 
-    private fun addSongs(countryCode: String?) {
+    // isRefresh = true - скачать плейлист заново, даже если он уже в плеере (см. onSetMediaItems)
+    private fun addSongs(countryCode: String?, isRefresh: Boolean = false) {
         // fetchSongs() вызывается два раза подряд (RadioListFragment и HomeRadioFragment). Если этот плейлист уже скачивается,
         // вторую загрузку не запускаем, иначе две параллельные загрузки дважды перезаписывают плейлист
         if (countryCode != null && countryCode == downloadingCountryCode) {
@@ -189,7 +193,7 @@ class MusicLibrarySessionCallback(
                     radioPlaylistSource.fetchFavouriteMediaData()
                 }
 
-                lastCountryCode != countryCode || lastCountryCode?.endsWith(
+                isRefresh || lastCountryCode != countryCode || lastCountryCode?.endsWith(
                     FAVOURITES_COUNTRY_CODE_SUFFIX,
                     true
                 ) == true -> {
@@ -261,6 +265,17 @@ class MusicLibrarySessionCallback(
                 // Станции нет в плейлисте: возможно, как раз скачивается новый плейлист - ждём его
                 readiness.whenReady {
                     serviceScope.launch(Dispatchers.Main) {
+                        if (completeIfFound()) return@launch
+
+                        // Плейлист этой страны в плеере есть, но станции в нём нет: он старее списка, из которого её выбрали.
+                        // Так бывает, если плеер начал с сохранённого списка (не было сети) или давно открыт, а популярные
+                        // станции за это время сменились. Скачиваем плейлист заново. Раньше станция не включалась,
+                        // а полоса "Подключаемся" висела до таймаута
+                        val countryCode = requestedItem.mediaMetadata.subtitle?.toString()
+                        if (isCountryPlaylistInPlayer(countryCode)) {
+                            addSongs(countryCode, isRefresh = true)
+                            downloadJob?.join() // ждём, пока скачается (или загрузку отменят)
+                        }
                         if (!completeIfFound()) {
                             Log.d(
                                 TAG,
@@ -274,6 +289,12 @@ class MusicLibrarySessionCallback(
         }
         return result
     }
+
+    // В плеере плейлист именно этой страны. Избранное и свои станции не считаются: они берутся из базы, а не с сервера
+    private fun isCountryPlaylistInPlayer(countryCode: String?): Boolean =
+        countryCode != null && countryCode != MY_STATIONS_COUNTRY_CODE &&
+                !countryCode.endsWith(FAVOURITES_COUNTRY_CODE_SUFFIX) &&
+                radioPlaylistSource.radioStations.firstOrNull()?.mediaMetadata?.subtitle?.toString() == countryCode
 
     override fun onGetLibraryRoot(
         session: MediaLibrarySession,

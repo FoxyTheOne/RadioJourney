@@ -1,5 +1,7 @@
 package com.myproject.radiojourney.data.repository
 
+import android.database.sqlite.SQLiteException
+import android.util.Log
 import com.myproject.radiojourney.data.dataSource.local.country.DeviceCountryDataSource
 import com.myproject.radiojourney.data.dataSource.local.radio.ILocalRadioDataSource
 import com.myproject.radiojourney.data.dataSource.network.INetworkRadioDataSource
@@ -35,6 +37,10 @@ class MainRadioStationRepository @Inject constructor(
     private val deviceCountryDataSource: DeviceCountryDataSource
 ) : IMainRadioStationRepository {
 
+    companion object {
+        private const val TAG = "MainRadioStationRepo"
+    }
+
     override fun subscribeOnCountryList(): Flow<List<Country>> =
         localRadioDataSource.subscribeOnCountryList()
             .map { countries -> countries.map { it.toDomain() } }
@@ -58,17 +64,7 @@ class MainRadioStationRepository @Inject constructor(
         if (radioStationRemoteListResource.status == Status.SUCCESS && !radioStationRemoteList.isNullOrEmpty()) {
             // Преобразуем модельки remote -> domain и запоминаем список на случай, если в следующий раз сервер не ответит
             val stations = radioStationRemoteList.map { it.toDomain() }
-            val savedAt = System.currentTimeMillis()
-            localRadioDataSource.replaceSavedStationList(
-                listCountryCode,
-                stations.mapIndexed { position, station ->
-                    station.toSavedStationLocal(
-                        listCountryCode,
-                        position,
-                        savedAt
-                    )
-                }
-            )
+            saveStationListCopy(listCountryCode, stations)
             return Resource.success(RadioStationList(stations))
         }
 
@@ -103,6 +99,25 @@ class MainRadioStationRepository @Inject constructor(
 
         // Ничего не вышло. Причину неудачи (ServerError) передаём дальше как есть - по ней экран выберет текст сообщения
         return Resource.error(failure.name, null)
+    }
+
+    // Копия списка на случай, если в следующий раз сервер не ответит. Это только запас: если записать её не удалось
+    // (в телефоне кончилось место), показываем скачанные станции и без неё. Раньше приложение в этом случае падало
+    private suspend fun saveStationListCopy(
+        listCountryCode: String,
+        stations: List<RadioStation>
+    ) {
+        val savedAt = System.currentTimeMillis()
+        try {
+            localRadioDataSource.replaceSavedStationList(
+                listCountryCode,
+                stations.mapIndexed { position, station ->
+                    station.toSavedStationLocal(listCountryCode, position, savedAt)
+                }
+            )
+        } catch (e: SQLiteException) {
+            Log.e(TAG, "Не удалось сохранить список станций $listCountryCode", e)
+        }
     }
 
     // Страна для первого плейлиста: та, что знает телефон (сотовая сеть, SIM, регион - см. DeviceCountryDataSource).
