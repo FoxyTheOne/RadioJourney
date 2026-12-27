@@ -72,6 +72,9 @@ class MainActivity : AppCompatActivity() {
 
     // Пользователь сейчас листает станции пальцем (см. onPageScrollStateChanged)
     private var isUserSwiping = false
+
+    // Плеер сменил станцию, пока пользователь листал: покажем её, когда страница остановится (см. showStationPage)
+    private var isStationPagePostponed = false
     private var playbackState: PlaybackStateInfo? = null
 
     private var mOnPageChangeCallback: ViewPager2.OnPageChangeCallback? = null
@@ -148,12 +151,17 @@ class MainActivity : AppCompatActivity() {
                 super.onPageScrollStateChanged(state)
                 when (state) {
                     ViewPager2.SCROLL_STATE_DRAGGING -> isUserSwiping = true
-                    ViewPager2.SCROLL_STATE_IDLE -> isUserSwiping = false
+                    ViewPager2.SCROLL_STATE_IDLE -> {
+                        isUserSwiping = false
+                        if (isStationPagePostponed) binding?.vpSong?.post { showPostponedStationPage() }
+                    }
                 }
             }
 
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
+                // Пользователь долистал до другой станции - плеер включит её, возвращаться на прежнюю не нужно
+                if (isUserSwiping) isStationPagePostponed = false
 
                 // getOrNull: при смене плейлиста позиция может быть из старого, более длинного списка (раньше - IndexOutOfBoundsException)
                 val station = swipeRadioStationAdapter.radioStationList.getOrNull(position)
@@ -292,13 +300,45 @@ class MainActivity : AppCompatActivity() {
                         TAG,
                         "PLAYLIST_UPDATE: 4.$TAG, switchViewPagerToCurrentSong(). Обновляем наш vpSong, newItemIndex = $newItemIndex"
                     )
-                    binding?.vpSong?.setCurrentItem(newItemIndex, false)
+                    showStationPage(newItemIndex)
                 }
 
                 curPlayingRadioStation =
                     radioStationNeedToFind // we also update our curPlayingRadioStation
             }
 
+        }
+    }
+
+    /**
+     * Показать в нижнем плеере страницу станции, которая в плеере. Во время свайпа страницу не трогаем:
+     * - пока страницу держит палец, её нельзя выдёргивать из-под него. Палец уже отпустили, и страница доезжает
+     *   до этой же станции - сразу ставим её на место: пока она едет, следующий быстрый свайп мог бы пропасть;
+     * - другая - значит, пользователь листает быстрее, чем плеер переключает станции, и это сообщение о предыдущей.
+     *   Раньше страница возвращалась на неё, и при быстром листании включалась не та станция, до которой долистали.
+     *   Если же пользователь в итоге никуда не перелистнул, покажем станцию, когда страница остановится
+     */
+    private fun showStationPage(position: Int) {
+        val vpSong = binding?.vpSong ?: return
+        when {
+            vpSong.currentItem == position -> {
+                isStationPagePostponed = false
+                if (vpSong.scrollState == ViewPager2.SCROLL_STATE_SETTLING) vpSong.setCurrentItem(
+                    position,
+                    false
+                )
+            }
+
+            isUserSwiping -> isStationPagePostponed = true
+            else -> vpSong.setCurrentItem(position, false)
+        }
+    }
+
+    private fun showPostponedStationPage() {
+        if (!isStationPagePostponed || isUserSwiping) return
+        isStationPagePostponed = false
+        mainViewModel.curPlayingSong.value?.let {
+            switchViewPagerToCurrentSong(it.mediaId, it.mediaMetadata.subtitle.toString())
         }
     }
 

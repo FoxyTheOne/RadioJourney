@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.AsyncListDiffer
+import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.ChangeBounds
 import androidx.transition.TransitionManager
 import com.myproject.radiojourney.R
@@ -84,6 +85,14 @@ class SwipeRadioStationAdapter :
             // Другая станция, и она пока молчит - места нет, название станции по центру
             else -> moveSlotTo(null)
         }
+    }
+
+    // ViewPager2 внутри - это RecyclerView, а он сам анимирует каждое изменение страницы (notifyItemChanged): сдвигает её
+    // со старого места на новое. Если в этот момент страницу листают, она могла так и остаться сдвинутой.
+    // Нужные анимации (название песни) делаем сами в bindNowPlaying, а встроенную выключаем
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        recyclerView.itemAnimator = null
     }
 
     override fun onBindViewHolder(
@@ -174,6 +183,8 @@ class SwipeRadioStationAdapter :
 
         songText.animate().cancel()
         if (!animate) {
+            // Страницу могли взять у другой станции посреди её анимации - заканчиваем анимацию, чтобы текст не сдвинулся
+            TransitionManager.endTransitions(page as ViewGroup)
             // Страница рисуется вместе с названием станции: если оно тоже не помещается и поедет, строка песни
             // подождёт, пока станция доедет (marqueeDurationMs). Ширину станции узнаём, когда она измерена (doOnLayout)
             songText.isVisible = hasSlot
@@ -188,9 +199,11 @@ class SwipeRadioStationAdapter :
         }
 
         if (hasSlot != songText.isVisible) {
+            // addTarget - двигаем только название станции. Без него ChangeBounds анимирует и саму страницу: если песня
+            // пришла, пока страницу листают, прокрутка обрывалась, и плеер застывал между двумя станциями
             TransitionManager.beginDelayedTransition(
                 page as ViewGroup,
-                ChangeBounds().setDuration(SLOT_ANIMATION_MS)
+                ChangeBounds().setDuration(SLOT_ANIMATION_MS).addTarget(stationText)
             )
             songText.isVisible = hasSlot
             songText.showInOneLine(title)
