@@ -33,6 +33,7 @@ import com.myproject.radiojourney.utils.exoplayer.RadioPlaylistSource
 import com.myproject.radiojourney.utils.exoplayer.ReadinessState
 import com.myproject.radiojourney.utils.exoplayer.State.STATE_INITIALIZED
 import com.myproject.radiojourney.utils.exoplayer.State.STATE_INITIALIZING
+import com.myproject.radiojourney.utils.exoplayer.startStationIndex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -361,10 +362,11 @@ class MusicLibrarySessionCallback(
         val lastUsedRadioStationUrl = getLastUsedRadioStationUrl()
         val lastIndex =
             radioStations.indexOfFirst { it.localConfiguration?.uri.toString() == lastUsedRadioStationUrl }
-        player.setMediaItems(radioStations, lastIndex.coerceAtLeast(0), C.TIME_UNSET)
+        val startIndex = if (lastIndex != -1) lastIndex else radioStations.startStationIndex()
+        player.setMediaItems(radioStations, startIndex, C.TIME_UNSET)
         Log.d(
             TAG,
-            "PLAYLIST_UPDATE: 5.$TAG, плейлист положен в плейер, станция ${lastIndex.coerceAtLeast(0)}"
+            "PLAYLIST_UPDATE: 5.$TAG, плейлист положен в плейер, станция $startIndex"
         )
     }
 }

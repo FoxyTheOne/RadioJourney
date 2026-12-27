@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultDataSource
@@ -55,6 +56,11 @@ object ServiceModule {
         // Не даём телефону "уснуть" (Wi-Fi и процессор), пока играет интернет-радио с выключенным экраном
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
+        // Поток станции иногда заканчивается: её сервер перезапустили, и он закрыл соединение. ExoPlayer считает,
+        // что "песня" доиграла, и включает следующую станцию плейлиста, хотя её никто не выбирал.
+        // REPEAT_MODE_ONE - "повторять одну": плеер подключается к той же станции заново.
+        // Кнопкам "вперёд/назад" в уведомлении и на наушниках этот режим не мешает
+        .apply { repeatMode = Player.REPEAT_MODE_ONE }
 
 
     // Для обычных (не HLS) потоков. Http-источник - с User-Agent и редиректами между http и https (см. provideHttpDataSource)
@@ -73,4 +79,5 @@ object ServiceModule {
     ): DefaultHttpDataSource.Factory = DefaultHttpDataSource.Factory()
         .setUserAgent(Util.getUserAgent(context, "RadioJourney"))
         .setAllowCrossProtocolRedirects(true)
+
 }

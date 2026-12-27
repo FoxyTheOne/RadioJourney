@@ -9,6 +9,8 @@ import android.net.NetworkRequest
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -123,8 +125,75 @@ class MusicService : MediaLibraryService() {
         }
     }
 
+    // Станцию переключили кнопками "вперёд/назад" в уведомлении, на наушниках или в машине - запоминаем её как последнюю.
+    // О станциях, выбранных в самом приложении, заботится MainViewModel, а об этих кнопках она не знает:
+    // приложение может быть закрыто. Раньше при следующем запуске открывалась не та станция, которую слушали
+    private val stationButtonsListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) mediaItem?.let {
+                saveAsLastStation(it)
+            }
+        }
+    }
+
     companion object {
         private const val TAG = "MusicService"
+    }
+
+    private fun saveAsLastStation(station: MediaItem) {
+        val url = station.streamUrl ?: return
+        val countryCode = station.stationCountryCode ?: return
+        serviceScope.launch {
+            mainRadioStationRepository.saveLastUsedRadioStationUrlAndCode(url, countryCode)
+        }
+    }
+
+    /**
+     * Пользователь добавил, изменил или удалил свою станцию, а в плеере сейчас плейлист "Мои радиостанции":
+     * обновляем и его. Раньше обновлялся только список на экране, а плеер до выбора другой станции помнил старый:
+     * играл станцию по прежней ссылке, а кнопка "вперёд" в уведомлении включала удалённую.
+     *
+     * Играющую станцию не трогаем, меняем то, что вокруг неё, - иначе звук прервался бы
+     */
+    private fun updateMyStationsInPlayer() {
+        val stations = radioPlaylistSource.radioStations
+        val current = exoPlayer.currentMediaItem ?: return
+        if (stations.firstOrNull()?.stationCountryCode != MY_STATIONS_COUNTRY_CODE ||
+            current.stationCountryCode != MY_STATIONS_COUNTRY_CODE
+        ) return
+
+        val newIndex = stations.indexOfFirst { it.mediaId == current.mediaId }
+        if (newIndex == -1) {
+            // Удалили станцию, которая была в плеере: останавливаем его и показываем первую из оставшихся.
+            // Сами её не включаем - пользователь об этом не просил
+            exoPlayer.pause()
+            exoPlayer.stop()
+            exoPlayer.setMediaItems(stations)
+            saveAsLastStation(stations.first())
+            return
+        }
+
+        val station = stations[newIndex]
+        if (station.streamUrl != current.streamUrl) {
+            // Новая ссылка: плеер подключится по ней сам (или останется на паузе, если стоял на паузе)
+            exoPlayer.setMediaItems(stations, newIndex, C.TIME_UNSET)
+            saveAsLastStation(station)
+            return
+        }
+
+        val currentIndex = exoPlayer.currentMediaItemIndex
+        exoPlayer.removeMediaItems(currentIndex + 1, exoPlayer.mediaItemCount)
+        exoPlayer.removeMediaItems(0, currentIndex)
+        exoPlayer.addMediaItems(0, stations.subList(0, newIndex))
+        exoPlayer.addMediaItems(stations.subList(newIndex + 1, stations.size))
+
+        if (station.mediaMetadata.title?.toString() != current.mediaMetadata.title?.toString()) {
+            // Новое название: звук не прерывается, название песни сохраняем
+            exoPlayer.replaceMediaItem(
+                newIndex,
+                station.withNowPlaying(current.mediaMetadata.nowPlayingTitle)
+            )
+        }
     }
 
     // Какой плейлист слушали в прошлый раз.
@@ -218,6 +287,7 @@ class MusicService : MediaLibraryService() {
         // Раньше - LiveData с observeForever, которую нужно было не забыть отписать в onDestroy; корутина serviceScope отменится сама
         serviceScope.launch {
             radioPlaylistSource.playlistChanged.collect {
+                updateMyStationsInPlayer()
                 mediaLibrarySession.notifyChildrenChanged(
                     MEDIA_ROOT_ID,
                     radioPlaylistSource.radioStations.size,
@@ -231,6 +301,7 @@ class MusicService : MediaLibraryService() {
         musicPlayerEventListener = MusicPlayerEventListener(this)
         exoPlayer.addListener(musicPlayerEventListener)
         exoPlayer.addListener(pauseTimeoutListener)
+        exoPlayer.addListener(stationButtonsListener)
 
         // Название песни, которое присылает станция, - в уведомление и на экран (см. NowPlayingListener)
         nowPlayingListener = NowPlayingListener(exoPlayer)
@@ -312,6 +383,7 @@ class MusicService : MediaLibraryService() {
 
         exoPlayer.removeListener(musicPlayerEventListener)
         exoPlayer.removeListener(pauseTimeoutListener)
+        exoPlayer.removeListener(stationButtonsListener)
         exoPlayer.removeListener(nowPlayingListener)
         mediaLibrarySession.release()
         exoPlayer.release()

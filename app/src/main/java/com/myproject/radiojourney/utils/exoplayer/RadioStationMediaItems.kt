@@ -6,6 +6,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import com.myproject.radiojourney.domain.model.RadioStation
+import com.myproject.radiojourney.other.Constants.FAVOURITES_COUNTRY_CODE_SUFFIX
 
 /**
  * Преобразование станции (domain) в MediaItem media3 и обратно.
@@ -75,6 +76,23 @@ fun MediaItem.withNowPlaying(title: String?): MediaItem {
         .setExtras(extras)
         .build()
     return buildUpon().setMediaMetadata(metadata).build()
+}
+
+// Адрес потока и код страны ("PL", "PL_FAV", MY_STATIONS) станции из плейлиста плеера
+val MediaItem.streamUrl: String?
+    get() = localConfiguration?.uri?.toString()
+
+val MediaItem.stationCountryCode: String?
+    get() = mediaMetadata.subtitle?.toString()
+
+// С какой станции начинать плейлист, если последнюю в нём не нашли: с самой популярной, а избранное и свои станции - с первой.
+// То же правило, что у экрана (List<RadioStationPresentation>.startStationIndex)
+fun List<MediaItem>.startStationIndex(): Int {
+    if (isEmpty() || first().stationCountryCode.orEmpty()
+            .endsWith(FAVOURITES_COUNTRY_CODE_SUFFIX, true)
+    ) return 0
+    return indices.maxByOrNull { this[it].mediaMetadata.extras?.getLong(EXTRA_CLICK_COUNT) ?: 0L }
+        ?: 0
 }
 
 // Станция из MediaItem, полученного экраном от сервиса. Признак избранного здесь неизвестен - его добавляет MainRadioUseCase

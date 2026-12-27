@@ -31,9 +31,11 @@ class MyStationsViewModel @Inject constructor(
             .map { stations -> stations.map { it.toPresentation() } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun deleteMyStation(stationUuid: String) {
+    // onDeleted - что сделать, когда станции в базе уже нет (плеер перечитывает список из базы, раньше этого нельзя)
+    fun deleteMyStation(stationUuid: String, onDeleted: () -> Unit) {
         viewModelScope.launch {
             myStationsInteractor.deleteMyStation(stationUuid)
+            onDeleted()
         }
     }
 }

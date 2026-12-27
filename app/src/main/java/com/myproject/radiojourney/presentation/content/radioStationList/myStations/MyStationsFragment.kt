@@ -108,9 +108,10 @@ class MyStationsFragment : Fragment() {
             message = getString(R.string.myStations_delete_text, station.stationName),
             confirmId = R.string.myStations_delete_confirm
         ) {
-            viewModel.deleteMyStation(station.stationuuid)
-            showMessage(R.string.myStations_deleted)
-            reloadPlayerPlaylistIfMyStations()
+            viewModel.deleteMyStation(station.stationuuid) {
+                showMessage(R.string.myStations_deleted)
+                reloadPlayerPlaylistIfMyStations()
+            }
         }
     }
 

@@ -23,6 +23,24 @@ import java.util.Locale
 import javax.inject.Inject
 
 /**
+ * Свежий список станций страны, в котором точно есть станция, которую слушали последней.
+ *
+ * Сервер отдаёт MAX_STATIONS_COUNT самых популярных станций, и этот список всё время меняется: за час из него выпадает
+ * несколько станций, у которых мало прослушиваний. Такую станцию легко найти поиском и включить, а при следующем
+ * запуске её в списке уже не было, и вместо неё открывалась первая по алфавиту.
+ * Поэтому станцию берём из прошлой копии списка ([savedStations]) и ставим на её место по алфавиту
+ */
+internal fun List<RadioStation>.withLastListenedStation(
+    savedStations: List<RadioStation>,
+    lastListenedUrl: String
+): List<RadioStation> {
+    val lastStation = savedStations.firstOrNull { it.urlResolved == lastListenedUrl } ?: return this
+    if (any { it.stationUuid == lastStation.stationUuid }) return this
+    // Порядок такой же, как у списка с сервера (см. NetworkRadioDataSource.getRadioStationList)
+    return (this + lastStation).sortedBy { it.name.trim().lowercase() }
+}
+
+/**
  * Data layer, главный репозиторий радио: страны для карты, списки станций, последняя станция.
  *
  * Repository - объект, который решает, откуда взять данные. Здесь это видно лучше всего в getRadioStationList:
@@ -63,7 +81,12 @@ class MainRadioStationRepository @Inject constructor(
 
         if (radioStationRemoteListResource.status == Status.SUCCESS && !radioStationRemoteList.isNullOrEmpty()) {
             // Преобразуем модельки remote -> domain и запоминаем список на случай, если в следующий раз сервер не ответит
-            val stations = radioStationRemoteList.map { it.toDomain() }
+            // (saveStationListCopy заменит прошлую копию, поэтому последнюю станцию достаём из неё до этого)
+            val stations = radioStationRemoteList.map { it.toDomain() }.withLastListenedStation(
+                savedStations = localRadioDataSource.getSavedStationList(listCountryCode)
+                    .map { it.toDomain() },
+                lastListenedUrl = localRadioDataSource.getLastUsedRadioStationUrl()
+            )
             saveStationListCopy(listCountryCode, stations)
             return Resource.success(RadioStationList(stations))
         }

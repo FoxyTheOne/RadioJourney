@@ -10,12 +10,9 @@ import com.myproject.radiojourney.data.dataSource.network.entity.CountryRemote
 import com.myproject.radiojourney.data.dataSource.network.entity.RadioStationRemote
 import com.myproject.radiojourney.data.dataSource.network.service.IRadioService
 import com.myproject.radiojourney.data.dataSource.network.service.IRadioServiceWrapper
+import com.myproject.radiojourney.data.dataSource.network.service.RadioServerList
 import com.myproject.radiojourney.other.Constants.COUNTRIES_PAGE_SIZE
-import com.myproject.radiojourney.other.Constants.DNS_ATTEMPTS
-import com.myproject.radiojourney.other.Constants.DNS_RETRY_DELAY
-import com.myproject.radiojourney.other.Constants.DNS_SERVER_LIST_NAME
 import com.myproject.radiojourney.other.Constants.FALLBACK_PAGE_SIZE
-import com.myproject.radiojourney.other.Constants.FALLBACK_SERVERS
 import com.myproject.radiojourney.other.Constants.MAX_STATIONS_COUNT
 import com.myproject.radiojourney.other.Constants.POPULAR_STATIONS_FALLBACK_COUNT
 import com.myproject.radiojourney.other.Constants.SERVER_RETRY_DELAY
@@ -25,13 +22,10 @@ import com.myproject.radiojourney.other.ServerError
 import com.myproject.radiojourney.other.Status
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.ConnectException
-import java.net.InetAddress
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -43,11 +37,11 @@ import javax.net.ssl.SSLHandshakeException
  * отметка "станцию слушают").
  *
  * Автор API просит обращаться к серверам не по постоянному адресу, а так (https://api.radio-browser.info/):
- * 1. Взять список серверов DNS-запросом имени all.api.radio-browser.info (updateDNSList). Обратный DNS-запрос
+ * 1. Взять список серверов DNS-запросом имени all.api.radio-browser.info (RadioServerList). Обратный DNS-запрос
  *    даёт имя сервера: по IP-адресу https-запрос не пройдёт, сертификат выдан на имя.
  * 2. Перемешать список и ходить по нему по очереди, пока сервер не ответит (requestFromAnyServer),
- *    чтобы все приложения не нагружали один и тот же сервер. На декабрь 2026 сервер в списке всё равно один - de1.
- *    После серверов из DNS пробуем запасные (FALLBACK_SERVERS), которых там нет: при сбое de1 ответит другой.
+ *    чтобы все приложения не нагружали один и тот же сервер. На конец декабря 2026 серверов два: de1 и fi1.
+ *    После серверов из DNS пробуем запасные (FALLBACK_SERVERS): при сбое de1 ответит другой.
  * 3. Представляться заголовком User-Agent (UserAgentInterceptor).
  * 4. На каждый выбор станции пользователем отправлять /json/url/{uuid} - так каталог считает популярность станций
  *    (sendGetRequestToMarkRadioStationAsPopular, вызывается из HomeRadioFragment).
@@ -57,8 +51,10 @@ import javax.net.ssl.SSLHandshakeException
  */
 class NetworkRadioDataSource @Inject constructor(
     private val radioServiceWrapper: IRadioServiceWrapper,
+    private val radioServerList: RadioServerList,
     @ApplicationContext private val context: Context
 ) : INetworkRadioDataSource {
+
     companion object {
         private const val TAG = "NetworkRadioDataSource"
     }
@@ -220,14 +216,8 @@ class NetworkRadioDataSource @Inject constructor(
         isValidResult: (T) -> Boolean,
         request: suspend IRadioService.() -> T
     ): Resource<T> {
-        // Шаг 1 документации API: получить список доступных серверов через DNS.
-        // distinct() - у одного сервера несколько IP-адресов (IPv4 и IPv6), и DNS возвращает его имя столько раз,
-        // сколько у него адресов. Без distinct() мы бы ходили на один и тот же сервер по два раза подряд.
-        // Шаг 2 документации: перемешать список, чтобы все пользователи приложения не нагружали один и тот же сервер
-
-        // За серверами из DNS - запасные (FALLBACK_SERVERS), которых там нет: при сбое de1 ответит fi1.
-        // distinct() ещё раз - чтобы de1 из DNS и de1 из запасных не стали двумя попытками подряд
-        val servers = (updateDNSList().distinct().shuffled() + FALLBACK_SERVERS).distinct()
+        // Шаги 1 и 2 документации API: серверы из DNS вперемешку, за ними - запасные (см. RadioServerList)
+        val servers = radioServerList.getServers { hasNetworkConnection() }
 
         // elapsedRealtime() - время с момента загрузки телефона. В отличие от System.currentTimeMillis() оно не прыгнет,
         // если пользователь (или сеть) переведёт часы, поэтому для измерения длительности берут именно его
@@ -334,35 +324,4 @@ class NetworkRadioDataSource @Inject constructor(
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
-    // do the DNS request
-// suspend + withContext(IO): поиск DNS блокирует поток, а пауза между попытками - delay (не занимает поток, как Thread.sleep)
-    private suspend fun updateDNSList(attemptsLeft: Int = DNS_ATTEMPTS): List<String> =
-        withContext(Dispatchers.IO) {
-            val listDNSResult = mutableListOf<String>()
-            try {
-                // add all round robin servers one by one to select them separately
-                val list = InetAddress.getAllByName(DNS_SERVER_LIST_NAME)
-                for (item in list) {
-                    // canonicalHostName делает обратный DNS-запрос. Если он не удался, вместо имени сервера возвращается IP-адрес,
-                    // а https-запрос по IP не пройдёт (сертификат выдан на имя) - такие результаты пропускаем
-                    val hostName = item.canonicalHostName
-                    if (hostName != item.hostAddress) listDNSResult.add(hostName)
-                }
-            } catch (e: UnknownHostException) {
-                Log.d(TAG, "DNS: ${e.message}")
-            }
-            Log.d(TAG, "Серверы из DNS: $listDNSResult")
-
-            // Без интернета DNS не отвечает: несколько попыток, а потом запасные серверы. Обратный DNS-запрос не проходит и в некоторых
-            // сетях (например, в эмуляторе Android): тогда без запасного списка приложение ходило бы только на de1 и при его сбое сдавалось
-            if (listDNSResult.isNotEmpty()) {
-                listDNSResult
-            } else if (attemptsLeft > 1 && hasNetworkConnection()) { // без сети повторять DNS-запрос незачем
-                delay(DNS_RETRY_DELAY)
-                updateDNSList(attemptsLeft - 1)
-            } else {
-                Log.d(TAG, "Список серверов не получен, используем $FALLBACK_SERVERS")
-                FALLBACK_SERVERS
-            }
-        }
 }
